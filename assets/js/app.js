@@ -1,0 +1,93 @@
+/**
+ * App - Punto de entrada de la aplicación
+ * Inicializa todos los módulos y conecta las dependencias
+ */
+class App {
+    constructor() {
+        this.eventManager = null;
+        this.storageManager = null;
+        this.errorHandler = null;
+        this.f1Service = null;
+        this.i2Service = null;
+        this.f1View = null;
+        this.i2View = null;
+        this.f1Controller = null;
+        this.i2Controller = null;
+    }
+
+    /**
+     * Inicializa la aplicación
+     */
+    init() {
+        try {
+            // Inicializar Core (Singleton)
+            this.eventManager = new EventManager();
+            this.storageManager = new StorageManager();
+            this.errorHandler = window.ErrorHandler || new ErrorHandler();
+
+            // Configurar usuario actual (simulado)
+            if (!this.storageManager.get('current_user')) {
+                this.storageManager.set('current_user', {
+                    name: 'Usuario Sistema',
+                    email: 'usuario@sistema.com'
+                });
+            }
+
+            // Inicializar servicios
+            this.i2Service = new ItemI2Service();
+            this.f1Service = new FormatoF1Service();
+            this.f1Service.itemService = this.i2Service; // Inyectar dependencia
+
+            // Inicializar vistas
+            this.i2View = new ItemI2View('itemI2Modal');
+            this.i2View.render(); // Renderizar modal
+
+            this.f1View = new FormatoF1View('formatoF1Container');
+            this.f1View.render(); // Renderizar vista principal
+
+            // Inicializar controladores
+            this.i2Controller = new ItemI2Controller(
+                this.i2View,
+                this.i2Service,
+                this.eventManager
+            );
+            this.i2Controller.init();
+
+            this.f1Controller = new FormatoF1Controller(
+                this.f1View,
+                this.f1Service,
+                this.i2Service,
+                this.i2Controller,
+                this.eventManager
+            );
+            this.f1Controller.init();
+
+            // Configurar manejo de errores para UI
+            this.eventManager.on('error:user', (data) => {
+                if (data && data.message) {
+                    // Mostrar error usando la vista principal
+                    if (this.f1View) {
+                        this.f1View.showAlert(data.message, data.type || 'error');
+                    }
+                }
+            });
+
+            // Cargar valores por defecto en F1
+            this.f1Controller.refresh();
+
+            console.log('Aplicación inicializada correctamente');
+        } catch (error) {
+            console.error('Error al inicializar la aplicación:', error);
+            if (this.errorHandler) {
+                this.errorHandler.handle(error, { action: 'init' });
+            }
+        }
+    }
+}
+
+// Inicializar aplicación cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', () => {
+    const app = new App();
+    app.init();
+    window.app = app; // Exponer para debugging
+});

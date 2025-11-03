@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Compras - Solicitud de Compra (F1)</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+
+<body>
+    <nav class="navbar navbar-dark bg-secondary">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-shopping-cart me-2"></i>
+                Sistema de Gestión de Compras
+            </span>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <div class="col-12">
+                <!-- Contenedor principal para F1 -->
+                <div id="formatoF1Container"></div>
+
+                <!-- Modal para I2 (se renderizará dinámicamente) -->
+                <div id="itemI2Modal"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Core Modules -->
+    <script src="assets/js/core/EventManager.js"></script>
+    <script src="assets/js/core/StorageManager.js"></script>
+    <script src="assets/js/core/ErrorHandler.js"></script>
+    <script src="assets/js/core/Validator.js"></script>
+
+    <!-- Base Classes -->
+    <script src="assets/js/base/BaseService.js"></script>
+    <script src="assets/js/base/BaseController.js"></script>
+    <script src="assets/js/base/BaseView.js"></script>
+
+    <!-- Models -->
+    <script src="assets/js/models/formato-f1-model.js"></script>
+    <script src="assets/js/models/item-i2-model.js"></script>
+
+    <!-- Services -->
+    <script src="assets/js/services/item-i2-service.js"></script>
+    <script src="assets/js/services/formato-f1-service.js"></script>
+
+    <!-- Views -->
+    <script src="assets/js/views/item-i2-view.js"></script>
+    <script src="assets/js/views/formato-f1-view.js"></script>
+
+    <!-- Controllers -->
+    <script src="assets/js/controllers/item-i2-controller.js"></script>
+    <script src="assets/js/controllers/formato-f1-controller.js"></script>
+
+    <!-- App Initialization -->
+    <script src="assets/js/app.js"></script>
+</body>
+
+</html>

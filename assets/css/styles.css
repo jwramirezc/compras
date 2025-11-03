@@ -1,0 +1,170 @@
+/* Estilos personalizados para el Sistema de Gestión de Compras - Mockup en Grises */
+
+body {
+    background-color: #f5f5f5;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,.1);
+    background-color: #6c757d !important;
+}
+
+.card {
+    border: none;
+    border-radius: 8px;
+}
+
+.card-header {
+    border-radius: 8px 8px 0 0 !important;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #6c757d;
+    box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.25);
+}
+
+.btn-toolbar {
+    margin-top: 1rem;
+}
+
+.table {
+    margin-top: 1rem;
+}
+
+.table th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.badge {
+    font-size: 0.75rem;
+    padding: 0.35em 0.65em;
+}
+
+.modal-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.modal-footer {
+    border-top: 1px solid #dee2e6;
+}
+
+.text-danger {
+    color: #dc3545 !important;
+}
+
+.btn {
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+.alert {
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+/* Mejoras visuales para campos readonly */
+input[readonly],
+select[readonly],
+select[disabled] {
+    background-color: #e9ecef;
+    cursor: not-allowed;
+}
+
+/* Animaciones suaves */
+.card,
+.table,
+.btn,
+.modal {
+    transition: all 0.3s ease;
+}
+
+/* Hover effects */
+.table-hover tbody tr:hover {
+    background-color: rgba(108, 117, 125, 0.1);
+}
+
+/* Estilos para mockup - todos los botones en gris */
+.btn-primary,
+.btn-success {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    color: white;
+}
+
+.btn-primary:hover,
+.btn-success:hover {
+    background-color: #5a6268;
+    border-color: #545b62;
+    color: white;
+}
+
+.btn-primary:focus,
+.btn-success:focus {
+    background-color: #5a6268;
+    border-color: #545b62;
+    box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.5);
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+    border-color: #545b62;
+}
+
+/* Badges en gris */
+.badge.bg-primary,
+.badge.bg-success,
+.badge.bg-warning,
+.badge.bg-danger,
+.badge.bg-info {
+    background-color: #6c757d !important;
+}
+
+/* Card headers en gris */
+.card-header.bg-primary,
+.card-header.bg-info {
+    background-color: #6c757d !important;
+}
+
+/* Alertas en gris para mockup */
+.alert-info {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+    color: #495057;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .btn-toolbar {
+        flex-direction: column;
+    }
+    
+    .btn-toolbar .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+}

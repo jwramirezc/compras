@@ -1,0 +1,70 @@
+/**
+ * ErrorHandler - Manejo centralizado de errores
+ */
+class ErrorHandler {
+    constructor() {
+        this.errors = [];
+        this.maxErrors = 100; // Límite de errores almacenados
+    }
+
+    /**
+     * Maneja un error
+     * @param {Error|*} error - Objeto de error o mensaje
+     * @param {Object} context - Contexto adicional del error
+     */
+    handle(error, context = {}) {
+        const errorData = {
+            message: error instanceof Error ? error.message : String(error),
+            stack: error instanceof Error ? error.stack : null,
+            context: context,
+            timestamp: new Date().toISOString()
+        };
+
+        this.errors.push(errorData);
+
+        // Mantener solo los últimos N errores
+        if (this.errors.length > this.maxErrors) {
+            this.errors.shift();
+        }
+
+        // Log en consola
+        console.error('ErrorHandler:', errorData);
+
+        // Emitir evento para que otros componentes puedan reaccionar
+        if (window.EventManager) {
+            window.EventManager.emit('error:occurred', errorData);
+        }
+
+        return errorData;
+    }
+
+    /**
+     * Obtiene todos los errores registrados
+     * @returns {Array} Array de errores
+     */
+    getErrors() {
+        return [...this.errors];
+    }
+
+    /**
+     * Limpia todos los errores registrados
+     */
+    clear() {
+        this.errors = [];
+    }
+
+    /**
+     * Muestra un error al usuario (puede personalizarse)
+     * @param {string} message - Mensaje a mostrar
+     * @param {string} type - Tipo de error (error, warning, info)
+     */
+    showUserError(message, type = 'error') {
+        // Emitir evento para que la UI lo maneje
+        if (window.EventManager) {
+            window.EventManager.emit('error:user', { message, type });
+        }
+    }
+}
+
+// Exportar singleton
+window.ErrorHandler = new ErrorHandler();
