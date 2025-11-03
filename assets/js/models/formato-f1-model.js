@@ -35,6 +35,82 @@ class FormatoF1Model {
     }
 
     /**
+     * Obtiene el tipo de compra según el tipo de producto seleccionado
+     * @param {string} tipoProducto - Tipo de producto seleccionado
+     * @returns {string|null} Tipo de compra correspondiente o null
+     */
+    getTipoCompraByTipoProducto(tipoProducto) {
+        if (!tipoProducto) return null;
+
+        // SERVICIO
+        const servicioProductos = [
+            'Acarreos',
+            'Viajes',
+            'Mantenimiento servicios',
+            'Mantenimiento vehículos'
+        ];
+        if (servicioProductos.includes(tipoProducto)) {
+            return 'Servicio';
+        }
+
+        // INSUMO
+        const insumoProductos = [
+            'Aseo y cafetería',
+            'Atención a empleados – Bienestar',
+            'Dulcería y licores',
+            'Mantenimiento materiales'
+        ];
+        if (insumoProductos.includes(tipoProducto)) {
+            return 'Insumo';
+        }
+
+        // COMPRA ELEMENTOS
+        const compraElementosProductos = [
+            'Lucky puntos',
+            'Bonos Promocionales',
+            'Electromenores comercial',
+            'Elementos de publicidad y mercadeo',
+            'Elementos de seguridad',
+            'Elementos SST',
+            'Elementos tecnológicos',
+            'Mantenimiento infraestructura',
+            'Promocionales mercadeo',
+            'Regalos GH',
+            'Útiles y papelería'
+        ];
+        if (compraElementosProductos.includes(tipoProducto)) {
+            return 'Compra Elementos';
+        }
+
+        // COMPRA DOTACIÓN
+        const compraDotacionProductos = [
+            'Dotación: Compra dotación'
+        ];
+        if (compraDotacionProductos.includes(tipoProducto)) {
+            return 'Compra Dotación';
+        }
+
+        // COMPRA GENERAL
+        const compraGeneralProductos = [
+            'Donación'
+        ];
+        if (compraGeneralProductos.includes(tipoProducto)) {
+            return 'Compra General';
+        }
+
+        // ACTIVO FIJO
+        const activoFijoProductos = [
+            'Elementos cómputo y electrónica',
+            'Mantenimiento maquinaria y equipo'
+        ];
+        if (activoFijoProductos.includes(tipoProducto)) {
+            return 'Activo Fijo';
+        }
+
+        return null;
+    }
+
+    /**
      * Valida los datos del formulario F1
      * @param {Object} data - Datos a validar
      * @returns {Object} { valid: boolean, message: string }
@@ -55,20 +131,10 @@ class FormatoF1Model {
                 (v) => this.validator.currency(v, 'Presupuesto de compra')
             ],
             tipoProducto: [
-                (v) => this.validator.required(v, 'Tipo de producto'),
-                (v) => this.validator.in(
-                    v,
-                    ['Acarreos', 'Aseo y cafetería', 'Papelería', 'Mantenimiento', 'Tecnología', 'Otros'],
-                    'Tipo de producto'
-                )
+                (v) => this.validator.required(v, 'Tipo de producto')
             ],
             tipoCompra: [
-                (v) => this.validator.required(v, 'Tipo de compra'),
-                (v) => this.validator.in(
-                    v,
-                    ['Servicio', 'Insumo', 'Contrato', 'Otro'],
-                    'Tipo de compra'
-                )
+                (v) => this.validator.required(v, 'Tipo de compra')
             ]
         };
 
@@ -80,14 +146,6 @@ class FormatoF1Model {
                 if (!result.valid) {
                     return result;
                 }
-            }
-        }
-
-        // Validar campo "Otro, ¿cuál?" si tipoCompra es "Otro"
-        if (data.tipoCompra === 'Otro') {
-            const result = this.validator.required(data.tipoCompraOtro, 'Otro, ¿cuál?');
-            if (!result.valid) {
-                return result;
             }
         }
 
@@ -114,11 +172,6 @@ class FormatoF1Model {
             );
         }
 
-        // Limpiar campo "Otro" si no aplica
-        if (prepared.tipoCompra !== 'Otro') {
-            prepared.tipoCompraOtro = null;
-        }
-
         return prepared;
     }
 
@@ -135,7 +188,6 @@ class FormatoF1Model {
             presupuestoCompra: 0,
             tipoProducto: '',
             tipoCompra: '',
-            tipoCompraOtro: null,
             estado: 'Solicitada',
             observacionesAdicionales: '',
             items: []

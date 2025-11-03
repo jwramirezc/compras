@@ -86,12 +86,6 @@ class FormatoF1View extends BaseView {
                                                     <div id="previewTipoCompra" class="preview-value" style="color: #6c757d; font-weight: 500; min-width: 60%; text-align: right;">-</div>
                                                 </div>
                                             </div>
-                                            <div class="preview-field mb-2 pb-2 border-bottom" id="previewTipoCompraOtroContainer" style="display: none; border-style: dashed !important; border-color: #dee2e6 !important;">
-                                                <div class="d-flex justify-content-between align-items-center">
-                                                    <strong style="font-size: 10pt;">OTRO ¿CUÁL?:</strong>
-                                                    <div id="previewTipoCompraOtro" class="preview-value" style="color: #6c757d; font-weight: 500; min-width: 60%; text-align: right;">-</div>
-                                                </div>
-                                            </div>
                                             <div class="preview-field mb-2 pb-2 border-bottom" style="border-style: dashed !important; border-color: #dee2e6 !important;">
                                                 <div class="d-flex justify-content-between align-items-center">
                                                     <strong style="font-size: 10pt;">PRESUPUESTO COMPRA:</strong>
@@ -237,40 +231,70 @@ class FormatoF1View extends BaseView {
                                     </label>
                                     <select class="form-select" id="f1TipoProducto" name="tipoProducto" required>
                                         <option value="">Seleccione...</option>
-                                        <option value="Acarreos">Acarreos</option>
-                                        <option value="Aseo y cafetería">Aseo y cafetería</option>
-                                        <option value="Papelería">Papelería</option>
-                                        <option value="Mantenimiento">Mantenimiento</option>
-                                        <option value="Tecnología">Tecnología</option>
-                                        <option value="Otros">Otros</option>
+                                        <!-- SERVICIO -->
+                                        <optgroup label="--- Servicio ---">
+                                            <option value="Acarreos">Acarreos</option>
+                                            <option value="Viajes">Viajes</option>
+                                            <option value="Mantenimiento servicios">Mantenimiento servicios</option>
+                                            <option value="Mantenimiento vehículos">Mantenimiento vehículos</option>
+                                        </optgroup>
+                                        <!-- INSUMO -->
+                                        <optgroup label="--- Insumo ---">
+                                            <option value="Aseo y cafetería">Aseo y cafetería</option>
+                                            <option value="Atención a empleados – Bienestar">Atención a empleados – Bienestar</option>
+                                            <option value="Dulcería y licores">Dulcería y licores</option>
+                                            <option value="Mantenimiento materiales">Mantenimiento materiales</option>
+                                        </optgroup>
+                                        <!-- COMPRA ELEMENTOS -->
+                                        <optgroup label="--- Compra Elementos ---">
+                                            <option value="Lucky puntos">Lucky puntos</option>
+                                            <option value="Bonos Promocionales">Bonos Promocionales</option>
+                                            <option value="Electromenores comercial">Electromenores comercial</option>
+                                            <option value="Elementos de publicidad y mercadeo">Elementos de publicidad y mercadeo</option>
+                                            <option value="Elementos de seguridad">Elementos de seguridad</option>
+                                            <option value="Elementos SST">Elementos SST</option>
+                                            <option value="Elementos tecnológicos">Elementos tecnológicos</option>
+                                            <option value="Mantenimiento infraestructura">Mantenimiento infraestructura</option>
+                                            <option value="Promocionales mercadeo">Promocionales mercadeo</option>
+                                            <option value="Regalos GH">Regalos GH</option>
+                                            <option value="Útiles y papelería">Útiles y papelería</option>
+                                        </optgroup>
+                                        <!-- COMPRA DOTACIÓN -->
+                                        <optgroup label="--- Compra Dotación ---">
+                                            <option value="Dotación: Compra dotación">Dotación: Compra dotación</option>
+                                        </optgroup>
+                                        <!-- COMPRA GENERAL -->
+                                        <optgroup label="--- Compra General ---">
+                                            <option value="Donación">Donación</option>
+                                        </optgroup>
+                                        <!-- ACTIVO FIJO -->
+                                        <optgroup label="--- Activo Fijo ---">
+                                            <option value="Elementos cómputo y electrónica">Elementos cómputo y electrónica</option>
+                                            <option value="Mantenimiento maquinaria y equipo">Mantenimiento maquinaria y equipo</option>
+                                        </optgroup>
                                     </select>
                                     <div class="invalid-feedback"></div>
                                 </div>
 
-                                <div class="mb-3">
+                                <!-- Campo TIPO DE COMPRA - Oculto (se asigna automáticamente) -->
+                                <div class="mb-3" style="display: none;">
                                     <label for="f1TipoCompra" class="form-label">
                                         Tipo de compra <span class="text-danger">*</span>
                                     </label>
                                     <select class="form-select" id="f1TipoCompra" name="tipoCompra" required>
-                                        <option value="">Seleccione...</option>
+                                        <option value="">Seleccione primero el tipo de producto</option>
                                         <option value="Servicio">Servicio</option>
                                         <option value="Insumo">Insumo</option>
-                                        <option value="Contrato">Contrato</option>
-                                        <option value="Otro">Otro</option>
+                                        <option value="Compra Elementos">Compra Elementos</option>
+                                        <option value="Compra Dotación">Compra Dotación</option>
+                                        <option value="Compra General">Compra General</option>
+                                        <option value="Activo Fijo">Activo Fijo</option>
                                     </select>
                                     <div class="invalid-feedback"></div>
                                 </div>
 
-                                <div class="mb-3" id="f1TipoCompraOtroContainer" style="display: none;">
-                                    <label for="f1TipoCompraOtro" class="form-label">
-                                        Otro, ¿cuál? <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="text" class="form-control" id="f1TipoCompraOtro" 
-                                           name="tipoCompraOtro">
-                                    <div class="invalid-feedback"></div>
-                                </div>
-
-                                <div class="mb-3">
+                                <!-- Campo ESTADO - Oculto (se asigna automáticamente) -->
+                                <div class="mb-3" style="display: none;">
                                     <label for="f1Estado" class="form-label">Estado</label>
                                     <select class="form-select" id="f1Estado" name="estado" readonly disabled>
                                         <option value="Solicitada">Solicitada</option>
@@ -309,20 +333,39 @@ class FormatoF1View extends BaseView {
      * Adjunta listeners a los elementos
      */
     attachEventListeners() {
-        // Listener para mostrar/ocultar campo "Otro" según tipo de compra
+        // Listener para asignar automáticamente el tipo de compra según el tipo de producto
+        const tipoProducto = document.getElementById('f1TipoProducto');
         const tipoCompra = document.getElementById('f1TipoCompra');
-        const otroContainer = document.getElementById('f1TipoCompraOtroContainer');
         
-        if (tipoCompra && otroContainer) {
-            tipoCompra.addEventListener('change', (e) => {
-                if (e.target.value === 'Otro') {
-                    otroContainer.style.display = 'block';
-                    document.getElementById('f1TipoCompraOtro').required = true;
+        if (tipoProducto && tipoCompra) {
+            tipoProducto.addEventListener('change', (e) => {
+                const tipoProductoSeleccionado = e.target.value;
+                
+                if (tipoProductoSeleccionado) {
+                    // Obtener el tipo de compra correspondiente desde el modelo
+                    const model = new FormatoF1Model();
+                    const tipoCompraAsignado = model.getTipoCompraByTipoProducto(tipoProductoSeleccionado);
+                    
+                    if (tipoCompraAsignado) {
+                        // Habilitar temporalmente para asignar el valor
+                        tipoCompra.disabled = false;
+                        tipoCompra.value = tipoCompraAsignado;
+                        // Deshabilitar nuevamente pero mantener visible
+                        tipoCompra.disabled = true;
+                        tipoCompra.style.backgroundColor = '#e9ecef';
+                        tipoCompra.style.cursor = 'not-allowed';
+                        tipoCompra.style.opacity = '1';
+                    } else {
+                        tipoCompra.value = '';
+                        tipoCompra.disabled = true;
+                        tipoCompra.style.backgroundColor = '#e9ecef';
+                    }
                 } else {
-                    otroContainer.style.display = 'none';
-                    document.getElementById('f1TipoCompraOtro').required = false;
-                    document.getElementById('f1TipoCompraOtro').value = '';
+                    tipoCompra.value = '';
+                    tipoCompra.disabled = true;
+                    tipoCompra.style.backgroundColor = '#e9ecef';
                 }
+                
                 this.updatePreview();
             });
         }
@@ -374,13 +417,21 @@ class FormatoF1View extends BaseView {
             'presupuestoCompra': 'previewPresupuestoCompra',
             'tipoProducto': 'previewTipoProducto',
             'tipoCompra': 'previewTipoCompra',
-            'tipoCompraOtro': 'previewTipoCompraOtro',
             'estado': 'previewEstado',
             'observacionesAdicionales': 'previewObservacionesAdicionales'
         };
 
         for (const [fieldName, previewId] of Object.entries(fields)) {
-            const value = formData.get(fieldName) || '';
+            let value = formData.get(fieldName) || '';
+            
+            // Para campos disabled, obtener el valor directamente del elemento
+            if (fieldName === 'tipoCompra') {
+                const tipoCompraSelect = form.querySelector('[name="tipoCompra"]');
+                if (tipoCompraSelect) {
+                    value = tipoCompraSelect.value || '';
+                }
+            }
+            
             const previewEl = document.getElementById(previewId);
             
             if (previewEl) {
@@ -407,16 +458,6 @@ class FormatoF1View extends BaseView {
             }
         }
 
-        // Manejar campo "Otro" en vista previa
-        const tipoCompra = formData.get('tipoCompra');
-        const previewOtroContainer = document.getElementById('previewTipoCompraOtroContainer');
-        if (previewOtroContainer) {
-            if (tipoCompra === 'Otro') {
-                previewOtroContainer.style.display = 'block';
-            } else {
-                previewOtroContainer.style.display = 'none';
-            }
-        }
 
         // Mostrar/ocultar contenido según si hay datos
         if (previewContent) {
@@ -471,7 +512,7 @@ class FormatoF1View extends BaseView {
 
         const fields = [
             'radicado', 'nombreSolicitante', 'areaSolicitud',
-            'tipoProducto', 'tipoCompra', 'tipoCompraOtro',
+            'tipoProducto', 'tipoCompra',
             'estado', 'observacionesAdicionales'
         ];
 
@@ -498,18 +539,35 @@ class FormatoF1View extends BaseView {
             presupuestoInput.value = this.formatCurrency(data.presupuestoCompra);
         }
 
-        // Manejar campo "Otro" para tipo de compra
-        if (data.tipoCompra === 'Otro') {
-            const otroContainer = document.getElementById('f1TipoCompraOtroContainer');
-            if (otroContainer) {
-                otroContainer.style.display = 'block';
-            }
-        }
 
         // Estado es readonly, pero mostrarlo visualmente
         const estadoSelect = form.querySelector('[name="estado"]');
         if (estadoSelect && data.estado) {
             estadoSelect.value = data.estado;
+        }
+
+        // Si hay tipo de producto, asignar automáticamente el tipo de compra
+        if (data.tipoProducto) {
+            const tipoProductoSelect = form.querySelector('[name="tipoProducto"]');
+            const tipoCompraSelect = form.querySelector('[name="tipoCompra"]');
+            if (tipoProductoSelect && tipoCompraSelect) {
+                const model = new FormatoF1Model();
+                const tipoCompraAsignado = model.getTipoCompraByTipoProducto(data.tipoProducto);
+                if (tipoCompraAsignado) {
+                    // Asignar el valor
+                    tipoCompraSelect.disabled = false;
+                    tipoCompraSelect.value = tipoCompraAsignado;
+                    // Deshabilitar pero mantener visible
+                    tipoCompraSelect.disabled = true;
+                    tipoCompraSelect.style.backgroundColor = '#e9ecef';
+                    tipoCompraSelect.style.cursor = 'not-allowed';
+                    tipoCompraSelect.style.opacity = '1';
+                } else {
+                    // Si no hay tipo de compra asignado, mantener deshabilitado
+                    tipoCompraSelect.disabled = true;
+                    tipoCompraSelect.style.backgroundColor = '#e9ecef';
+                }
+            }
         }
 
         // Actualizar vista previa
@@ -533,6 +591,16 @@ class FormatoF1View extends BaseView {
             data[key] = value.trim();
         }
 
+        // Asegurar que el campo tipoCompra se incluya aunque esté disabled
+        // Los campos disabled no se envían en FormData, así que los obtenemos manualmente
+        const tipoCompraSelect = form.querySelector('[name="tipoCompra"]');
+        if (tipoCompraSelect) {
+            // Siempre obtener el valor del select, incluso si está disabled
+            if (tipoCompraSelect.value) {
+                data.tipoCompra = tipoCompraSelect.value;
+            }
+        }
+
         // Parsear valores numéricos y de moneda
         if (data.presupuestoCompra) {
             data.presupuestoCompra = this._parseCurrency(data.presupuestoCompra);
@@ -542,11 +610,6 @@ class FormatoF1View extends BaseView {
         if (data.fechaSolicitud) {
             const date = new Date(data.fechaSolicitud);
             data.fechaSolicitud = date.toISOString();
-        }
-
-        // Limpiar campo "Otro" si no aplica
-        if (data.tipoCompra !== 'Otro') {
-            data.tipoCompraOtro = null;
         }
 
         return data;
@@ -561,12 +624,6 @@ class FormatoF1View extends BaseView {
             form.reset();
             form.classList.remove('was-validated');
             
-            // Ocultar campo "Otro"
-            const otroContainer = document.getElementById('f1TipoCompraOtroContainer');
-            if (otroContainer) {
-                otroContainer.style.display = 'none';
-            }
-
             // Limpiar ítems
             this.setItems([]);
             
