@@ -9,17 +9,27 @@ class FormatoF1Model {
 
   /**
    * Genera un radicado automático
-   * @returns {string} Radicado generado (F1-AAAA-MMDD-####)
+   * @param {string|Date} fechaSolicitud - Fecha de solicitud (opcional, usa fecha actual si no se proporciona)
+   * @returns {string} Radicado generado (SC-#####-AAAA)
    */
-  generateRadicado() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    const random = Math.floor(Math.random() * 10000)
-      .toString()
-      .padStart(4, '0');
-    return `F1-${year}-${month}${day}-${random}`;
+  generateRadicado(fechaSolicitud = null) {
+    // Generar un número aleatorio de 5 dígitos (10000 a 99999)
+    const random = Math.floor(Math.random() * 90000) + 10000;
+
+    // Obtener el año de la fecha de solicitud
+    let year;
+    if (fechaSolicitud) {
+      const date =
+        fechaSolicitud instanceof Date
+          ? fechaSolicitud
+          : new Date(fechaSolicitud);
+      year = date.getFullYear();
+    } else {
+      // Si no hay fecha, usar el año actual
+      year = new Date().getFullYear();
+    }
+
+    return `SC-${random}-${year}`;
   }
 
   /**

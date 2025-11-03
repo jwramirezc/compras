@@ -434,9 +434,42 @@ class FormatoF1View extends BaseView {
             const previewEl = document.getElementById(previewId);
             
             if (previewEl) {
-                if (fieldName === 'fechaSolicitud' && value) {
+                if (fieldName === 'radicado') {
+                    // Si no hay radicado en el formulario, generar uno automáticamente
+                    if (!value || value.trim() === '') {
+                        const model = new FormatoF1Model();
+                        // Obtener la fecha de solicitud para incluir el año en el radicado
+                        const fechaSolicitud = formData.get('fechaSolicitud');
+                        value = model.generateRadicado(fechaSolicitud || null);
+                        // Actualizar también el campo del formulario
+                        const radicadoInput = form.querySelector('[name="radicado"]');
+                        if (radicadoInput) {
+                            radicadoInput.value = value;
+                        }
+                    }
+                    previewEl.textContent = value || '-';
+                    if (value && value.trim()) {
+                        hasData = true;
+                    }
+                } else if (fieldName === 'fechaSolicitud' && value) {
                     const date = new Date(value);
                     previewEl.textContent = this.formatDate(date.toISOString());
+                    
+                    // Si cambió la fecha y hay radicado, regenerar el radicado con el nuevo año
+                    const radicadoInput = form.querySelector('[name="radicado"]');
+                    if (radicadoInput && radicadoInput.value) {
+                        const radicadoValue = radicadoInput.value;
+                        // Si el radicado ya tiene formato SC-#####-AAAA, regenerarlo con el nuevo año
+                        if (radicadoValue.match(/^SC-\d{5}-\d{4}$/)) {
+                            const model = new FormatoF1Model();
+                            const nuevoRadicado = model.generateRadicado(value);
+                            radicadoInput.value = nuevoRadicado;
+                            const previewRadicado = document.getElementById('previewRadicado');
+                            if (previewRadicado) {
+                                previewRadicado.textContent = nuevoRadicado;
+                            }
+                        }
+                    }
                 } else if (fieldName === 'presupuestoCompra' && value) {
                     const numeric = this._parseCurrency(value);
                     previewEl.textContent = this.formatCurrency(numeric);

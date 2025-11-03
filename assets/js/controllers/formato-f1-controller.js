@@ -86,13 +86,15 @@ class FormatoF1Controller extends BaseController {
         // Si es nuevo, generar radicado automáticamente
         if (!this.currentId) {
             const model = new FormatoF1Model();
-            formData.radicado = model.generateRadicado();
-            formData.estado = 'Solicitada';
             
             // Establecer fecha actual si no existe
             if (!formData.fechaSolicitud) {
                 formData.fechaSolicitud = new Date().toISOString();
             }
+            
+            // Generar radicado con la fecha de solicitud para incluir el año
+            formData.radicado = model.generateRadicado(formData.fechaSolicitud);
+            formData.estado = 'Solicitado';
 
             // Autocompletar nombre del solicitante
             if (!formData.nombreSolicitante) {
@@ -148,6 +150,11 @@ class FormatoF1Controller extends BaseController {
                     .toISOString()
                     .slice(0, 16);
                 defaultData.fechaSolicitud = localDateTime;
+            }
+            
+            // Asegurar que el radicado esté generado con la fecha de solicitud
+            if (!defaultData.radicado || defaultData.radicado.trim() === '') {
+                defaultData.radicado = model.generateRadicado(defaultData.fechaSolicitud);
             }
             
             this.view.populateForm(defaultData);
