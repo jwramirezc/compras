@@ -172,7 +172,8 @@ class FormatoF1View extends BaseView {
                         </div>
                         <div class="card-body">
                             <form id="formatoF1Form" novalidate>
-                                <div class="mb-3">
+                                <!-- Campo RADICADO - Oculto (se muestra solo en vista previa) -->
+                                <div class="mb-3" style="display: none !important;">
                                     <label for="f1Radicado" class="form-label">Radicado</label>
                                     <input type="text" class="form-control" id="f1Radicado" 
                                            name="radicado" readonly>
@@ -382,13 +383,16 @@ class FormatoF1View extends BaseView {
             });
         }
 
-        // Actualizar vista previa en tiempo real
+        // Actualizar vista previa en tiempo real (excepto para el campo radicado que está oculto)
         const form = document.getElementById('formatoF1Form');
         if (form) {
             const inputs = form.querySelectorAll('input, select, textarea');
             inputs.forEach(input => {
-                input.addEventListener('input', () => this.updatePreview());
-                input.addEventListener('change', () => this.updatePreview());
+                // No actualizar vista previa cuando se cambia el campo radicado (está oculto)
+                if (input.name !== 'radicado') {
+                    input.addEventListener('input', () => this.updatePreview());
+                    input.addEventListener('change', () => this.updatePreview());
+                }
             });
         }
     }
@@ -435,18 +439,26 @@ class FormatoF1View extends BaseView {
             
             if (previewEl) {
                 if (fieldName === 'radicado') {
-                    // Si no hay radicado en el formulario, generar uno automáticamente
+                    // Obtener el valor del campo oculto directamente
+                    const radicadoInput = form.querySelector('[name="radicado"]');
+                    if (radicadoInput) {
+                        value = radicadoInput.value || '';
+                    }
+                    
+                    // Solo generar radicado si no existe y hay fecha de solicitud
+                    // NO regenerar si ya existe un radicado válido
                     if (!value || value.trim() === '') {
-                        const model = new FormatoF1Model();
-                        // Obtener la fecha de solicitud para incluir el año en el radicado
                         const fechaSolicitud = formData.get('fechaSolicitud');
-                        value = model.generateRadicado(fechaSolicitud || null);
-                        // Actualizar también el campo del formulario
-                        const radicadoInput = form.querySelector('[name="radicado"]');
-                        if (radicadoInput) {
-                            radicadoInput.value = value;
+                        if (fechaSolicitud) {
+                            const model = new FormatoF1Model();
+                            value = model.generateRadicado(fechaSolicitud);
+                            // Actualizar el campo oculto
+                            if (radicadoInput) {
+                                radicadoInput.value = value;
+                            }
                         }
                     }
+                    
                     previewEl.textContent = value || '-';
                     if (value && value.trim()) {
                         hasData = true;
@@ -455,12 +467,13 @@ class FormatoF1View extends BaseView {
                     const date = new Date(value);
                     previewEl.textContent = this.formatDate(date.toISOString());
                     
-                    // Si cambió la fecha y hay radicado, regenerar el radicado con el nuevo año
+                    // Solo generar el radicado si no existe (primera vez)
+                    // NO regenerar si ya existe un radicado válido
                     const radicadoInput = form.querySelector('[name="radicado"]');
-                    if (radicadoInput && radicadoInput.value) {
+                    if (radicadoInput) {
                         const radicadoValue = radicadoInput.value;
-                        // Si el radicado ya tiene formato SC-#####-AAAA, regenerarlo con el nuevo año
-                        if (radicadoValue.match(/^SC-\d{5}-\d{4}$/)) {
+                        // Solo generar si no hay radicado o si es un formato antiguo (no tiene año)
+                        if (!radicadoValue || radicadoValue.trim() === '' || !radicadoValue.match(/^SC-\d{5}-\d{4}$/)) {
                             const model = new FormatoF1Model();
                             const nuevoRadicado = model.generateRadicado(value);
                             radicadoInput.value = nuevoRadicado;
@@ -471,8 +484,13 @@ class FormatoF1View extends BaseView {
                         }
                     }
                 } else if (fieldName === 'presupuestoCompra' && value) {
+                    // NO hacer nada con el radicado cuando cambia el presupuesto
+                    // Solo actualizar el valor del presupuesto en la vista previa
                     const numeric = this._parseCurrency(value);
                     previewEl.textContent = this.formatCurrency(numeric);
+                    if (numeric > 0) {
+                        hasData = true;
+                    }
                 } else if (fieldName === 'estado') {
                     // Actualizar badge del estado con colores según el estado
                     // Usar "Solicitado" por defecto si no hay valor
