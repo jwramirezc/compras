@@ -38,10 +38,25 @@ class FormatoF1Model {
    */
   getCurrentUser() {
     // Simulación - en producción se obtendría del sistema de autenticación
-    const storage = window.StorageManager;
-    if (storage) {
-      const user = storage.get('current_user');
-      if (user) return user.name;
+    try {
+      let StorageManagerClass = null;
+      if (typeof window !== 'undefined' && window.StorageManager) {
+        StorageManagerClass = window.StorageManager;
+      } else if (typeof StorageManager !== 'undefined') {
+        StorageManagerClass = StorageManager;
+      }
+      
+      if (StorageManagerClass) {
+        const storage = new StorageManagerClass();
+        if (storage && typeof storage.get === 'function') {
+          const user = storage.get('current_user');
+          if (user && user.name) {
+            return user.name;
+          }
+        }
+      }
+    } catch (error) {
+      console.warn('Error al obtener usuario del storage:', error);
     }
     return 'Usuario Sistema';
   }

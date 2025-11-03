@@ -15,7 +15,15 @@ class FormatoF1Controller extends BaseController {
     // Botón guardar
     const saveBtn = document.getElementById('f1SaveBtn');
     if (saveBtn) {
-      saveBtn.addEventListener('click', () => this.handleSaveClick());
+      saveBtn.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('🔵 Botón Guardar clickeado');
+        this.handleSaveClick();
+      });
+      console.log('✅ Event listener agregado al botón Guardar');
+    } else {
+      console.error('❌ ERROR: Botón f1SaveBtn no encontrado en el DOM');
     }
 
     // Botón agregar ítem
@@ -77,31 +85,68 @@ class FormatoF1Controller extends BaseController {
    * Maneja el clic del botón guardar
    */
   async handleSaveClick() {
-    const formData = this.view.getFormData();
-    if (!formData) {
-      return;
-    }
+    console.log('🚀 handleSaveClick: Iniciando proceso de guardado');
 
-    // Si es nuevo, generar radicado automáticamente
-    if (!this.currentId) {
-      const model = new FormatoF1Model();
-
-      // Establecer fecha actual si no existe
-      if (!formData.fechaSolicitud) {
-        formData.fechaSolicitud = new Date().toISOString();
+    try {
+      const formData = this.view.getFormData();
+      if (!formData) {
+        console.warn(
+          '⚠️ handleSaveClick: getFormData retornó null - Validación falló'
+        );
+        return;
       }
 
-      // Generar radicado con la fecha de solicitud para incluir el año
-      formData.radicado = model.generateRadicado(formData.fechaSolicitud);
-      formData.estado = 'Solicitado';
+      console.log('✅ handleSaveClick: FormData válido, continuando...');
 
-      // Autocompletar nombre del solicitante
-      if (!formData.nombreSolicitante) {
-        formData.nombreSolicitante = model.getCurrentUser();
+      // Si es nuevo, generar radicado automáticamente
+      if (!this.currentId) {
+        console.log('🆕 handleSaveClick: Es un registro nuevo');
+        const model = new FormatoF1Model();
+
+        // Establecer fecha actual si no existe
+        if (!formData.fechaSolicitud) {
+          formData.fechaSolicitud = new Date().toISOString();
+          console.log(
+            '📅 handleSaveClick: Fecha generada:',
+            formData.fechaSolicitud
+          );
+        }
+
+        // Generar radicado con la fecha de solicitud para incluir el año
+        formData.radicado = model.generateRadicado(formData.fechaSolicitud);
+        formData.estado = 'Solicitado';
+        console.log(
+          '📋 handleSaveClick: Radicado generado:',
+          formData.radicado
+        );
+
+        // Autocompletar nombre del solicitante
+        if (!formData.nombreSolicitante) {
+          formData.nombreSolicitante = model.getCurrentUser();
+          console.log(
+            '👤 handleSaveClick: Nombre asignado:',
+            formData.nombreSolicitante
+          );
+        }
+      } else {
+        console.log(
+          '🔄 handleSaveClick: Actualizando registro existente, ID:',
+          this.currentId
+        );
       }
-    }
 
-    await this.handleSave(formData);
+      console.log(
+        '💾 handleSaveClick: Llamando a handleSave con datos:',
+        formData
+      );
+      await this.handleSave(formData);
+    } catch (error) {
+      console.error('❌ handleSaveClick: Error inesperado:', error);
+      if (window.ErrorHandler) {
+        window.ErrorHandler.handle(error, { action: 'handleSaveClick' });
+      }
+      this.view.showError('Error al procesar el guardado');
+    }
   }
 
   /**
@@ -193,26 +238,57 @@ class FormatoF1Controller extends BaseController {
    * Sobrescribe handleSave para refrescar ítems después de guardar
    */
   async handleSave(data) {
+    console.log(
+      '💾 handleSave: Iniciando guardado, currentId:',
+      this.currentId
+    );
+
     try {
       let result;
       if (this.currentId) {
+        console.log('🔄 handleSave: Actualizando registro...');
         result = this.service.update(this.currentId, data);
+        console.log('🔄 handleSave: Resultado de update:', result);
       } else {
+        console.log('➕ handleSave: Creando nuevo registro...');
         result = this.service.create(data);
+        console.log('➕ handleSave: Resultado de create:', result);
         if (result) {
           this.currentId = result.id;
+          console.log('✅ handleSave: ID asignado:', this.currentId);
           this.emit('f1:loaded', result);
         }
       }
 
       if (result) {
+        console.log('✅ handleSave: Guardado exitoso, actualizando vista...');
         this.view.showSuccess('Solicitud guardada correctamente');
+
+        // Refrescar la vista con los datos guardados
         this.refresh();
         this.refreshItems();
+
+        // Forzar actualización de la vista previa después de un pequeño delay
+        setTimeout(() => {
+          if (this.view && this.view.updatePreview) {
+            this.view.updatePreview();
+            // Asegurar que la vista previa se muestre
+            const previewContent = document.getElementById('f1PreviewContent');
+            const previewAlert = document.getElementById('previewAlert');
+            if (previewContent) {
+              previewContent.style.display = 'block';
+            }
+            if (previewAlert) {
+              previewAlert.style.display = 'none';
+            }
+          }
+        }, 200);
       } else {
+        console.error('❌ handleSave: No se obtuvo resultado del guardado');
         this.view.showError('Error al guardar la solicitud');
       }
     } catch (error) {
+      console.error('❌ handleSave: Error inesperado:', error);
       if (window.ErrorHandler) {
         window.ErrorHandler.handle(error, { action: 'handleSave', data });
       }

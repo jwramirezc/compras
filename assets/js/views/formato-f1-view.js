@@ -650,7 +650,23 @@ class FormatoF1View extends BaseView {
      */
     getFormData() {
         const form = document.getElementById('formatoF1Form');
-        if (!form || !this.validateForm(form)) {
+        if (!form) {
+            console.error('getFormData: Formulario no encontrado');
+            this.showError('Error: Formulario no encontrado');
+            return null;
+        }
+
+        // Validar formulario
+        if (!this.validateForm(form)) {
+            console.warn('getFormData: Validación del formulario falló');
+            // Mostrar mensaje de error si hay campos inválidos
+            const invalidFields = form.querySelectorAll(':invalid');
+            if (invalidFields.length > 0) {
+                const firstInvalid = invalidFields[0];
+                const fieldName = firstInvalid.getAttribute('name') || firstInvalid.id || 'campo';
+                const fieldLabel = firstInvalid.closest('.mb-3')?.querySelector('label')?.textContent || fieldName;
+                this.showError(`Por favor complete correctamente el campo: ${fieldLabel}`);
+            }
             return null;
         }
 
@@ -664,11 +680,20 @@ class FormatoF1View extends BaseView {
         // Asegurar que el campo tipoCompra se incluya aunque esté disabled
         // Los campos disabled no se envían en FormData, así que los obtenemos manualmente
         const tipoCompraSelect = form.querySelector('[name="tipoCompra"]');
-        if (tipoCompraSelect) {
-            // Siempre obtener el valor del select, incluso si está disabled
-            if (tipoCompraSelect.value) {
-                data.tipoCompra = tipoCompraSelect.value;
-            }
+        if (tipoCompraSelect && tipoCompraSelect.value) {
+            data.tipoCompra = tipoCompraSelect.value;
+        }
+
+        // Asegurar que el campo radicado se incluya aunque esté oculto
+        const radicadoInput = form.querySelector('[name="radicado"]');
+        if (radicadoInput && radicadoInput.value) {
+            data.radicado = radicadoInput.value.trim();
+        }
+
+        // Asegurar que el campo estado se incluya aunque esté oculto
+        const estadoSelect = form.querySelector('[name="estado"]');
+        if (estadoSelect && estadoSelect.value) {
+            data.estado = estadoSelect.value;
         }
 
         // Parsear valores numéricos y de moneda
@@ -679,9 +704,12 @@ class FormatoF1View extends BaseView {
         // Convertir fecha a ISO
         if (data.fechaSolicitud) {
             const date = new Date(data.fechaSolicitud);
-            data.fechaSolicitud = date.toISOString();
+            if (!isNaN(date.getTime())) {
+                data.fechaSolicitud = date.toISOString();
+            }
         }
 
+        console.log('getFormData: Datos obtenidos del formulario:', data);
         return data;
     }
 

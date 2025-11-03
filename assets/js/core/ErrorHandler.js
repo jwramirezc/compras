@@ -31,8 +31,23 @@ class ErrorHandler {
         console.error('ErrorHandler:', errorData);
 
         // Emitir evento para que otros componentes puedan reaccionar
-        if (window.EventManager) {
-            window.EventManager.emit('error:occurred', errorData);
+        try {
+            let EventManagerClass = null;
+            if (typeof window !== 'undefined' && window.EventManager) {
+                EventManagerClass = window.EventManager;
+            } else if (typeof EventManager !== 'undefined') {
+                EventManagerClass = EventManager;
+            }
+            
+            if (EventManagerClass) {
+                // EventManager es un singleton, así que new siempre retorna la misma instancia
+                const eventManager = new EventManagerClass();
+                if (eventManager && typeof eventManager.emit === 'function') {
+                    eventManager.emit('error:occurred', errorData);
+                }
+            }
+        } catch (error) {
+            console.warn('Error al emitir evento de error:', error);
         }
 
         return errorData;
@@ -60,8 +75,23 @@ class ErrorHandler {
      */
     showUserError(message, type = 'error') {
         // Emitir evento para que la UI lo maneje
-        if (window.EventManager) {
-            window.EventManager.emit('error:user', { message, type });
+        try {
+            let EventManagerClass = null;
+            if (typeof window !== 'undefined' && window.EventManager) {
+                EventManagerClass = window.EventManager;
+            } else if (typeof EventManager !== 'undefined') {
+                EventManagerClass = EventManager;
+            }
+            
+            if (EventManagerClass) {
+                // EventManager es un singleton, así que new siempre retorna la misma instancia
+                const eventManager = new EventManagerClass();
+                if (eventManager && typeof eventManager.emit === 'function') {
+                    eventManager.emit('error:user', { message, type });
+                }
+            }
+        } catch (error) {
+            console.warn('Error al emitir evento de error de usuario:', error);
         }
     }
 }
