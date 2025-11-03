@@ -32,8 +32,18 @@ class FormatoF1View extends BaseView {
                                 <!-- Formato de Solicitud Estructurado -->
                                 <div class="form-preview-container" style="font-family: Arial, sans-serif; font-size: 11pt;">
                                     <!-- Encabezado -->
-                                    <div class="text-center mb-4 pb-3 border-bottom">
-                                        <h4 class="mb-1" style="font-weight: bold; letter-spacing: 1px;">SOLICITUD DE COMPRA - F1</h4>
+                                    <div class="mb-4 pb-3 border-bottom">
+                                        <h4 class="mb-0 text-center" style="font-weight: bold; letter-spacing: 1px;">SOLICITUD DE COMPRA - F1</h4>
+                                    </div>
+
+                                    <!-- Estado de la Solicitud -->
+                                    <div class="row mb-3">
+                                        <div class="col-12">
+                                            <div class="d-flex justify-content-end align-items-center mb-3 pb-2 border-bottom" style="border-style: dashed !important; border-color: #dee2e6 !important;">
+                                                <strong style="font-size: 10pt; margin-right: 10px;">Estado de la Solicitud:</strong>
+                                                <span id="previewEstado" class="badge" style="font-size: 11pt; padding: 8px 16px;">Solicitado</span>
+                                            </div>
+                                        </div>
                                     </div>
 
                                     <!-- Sección Superior: Dos Columnas -->
@@ -95,17 +105,6 @@ class FormatoF1View extends BaseView {
                                         </div>
                                     </div>
 
-                                    <!-- Sección Estado -->
-                                    <div class="row mb-3">
-                                        <div class="col-12">
-                                            <div class="preview-field mb-2 pb-2 border-bottom" style="border-style: dashed !important; border-color: #dee2e6 !important;">
-                                                <div class="d-flex justify-content-between align-items-center">
-                                                    <strong style="font-size: 10pt;">ESTADO DE LA SOLICITUD:</strong>
-                                                    <div id="previewEstado" class="preview-value" style="color: #6c757d; font-weight: 500; min-width: 60%; text-align: right;">-</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
                                     <!-- Tabla de Productos I2 -->
                                     <div class="row mb-3">
@@ -441,10 +440,30 @@ class FormatoF1View extends BaseView {
                 } else if (fieldName === 'presupuestoCompra' && value) {
                     const numeric = this._parseCurrency(value);
                     previewEl.textContent = this.formatCurrency(numeric);
-                } else if (fieldName === 'estado' && value) {
-                    previewEl.textContent = value;
-                    previewEl.style.color = '#6c757d';
-                    previewEl.style.fontWeight = '500';
+                } else if (fieldName === 'estado') {
+                    // Actualizar badge del estado con colores según el estado
+                    // Usar "Solicitado" por defecto si no hay valor
+                    const estadoValue = value || 'Solicitado';
+                    previewEl.textContent = estadoValue;
+                    previewEl.className = 'badge';
+                    previewEl.style.fontSize = '11pt';
+                    previewEl.style.padding = '8px 16px';
+                    
+                    // Asignar color según el estado
+                    if (estadoValue === 'Solicitada' || estadoValue === 'Solicitado') {
+                        previewEl.classList.add('bg-warning', 'text-dark');
+                    } else if (estadoValue === 'Aprobada' || estadoValue === 'Aprobado') {
+                        previewEl.classList.add('bg-success');
+                    } else if (estadoValue === 'Rechazada' || estadoValue === 'Rechazado') {
+                        previewEl.classList.add('bg-danger');
+                    } else if (estadoValue === 'En revisión') {
+                        previewEl.classList.add('bg-info');
+                    } else {
+                        previewEl.classList.add('bg-secondary');
+                    }
+                    
+                    // El estado siempre tiene valor (por defecto "Solicitado")
+                    hasData = true;
                 } else if (fieldName === 'observacionesAdicionales' && value) {
                     previewEl.textContent = value || '-';
                     previewEl.style.whiteSpace = 'pre-wrap';
