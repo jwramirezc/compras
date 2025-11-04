@@ -186,7 +186,7 @@ class FormatoF3View extends BaseView {
                           cotizaciones.length > 0
                             ? `
                             <!-- Tabla de cotizaciones -->
-                            <div class="table-responsive">
+                            <div class="table-responsive mb-3">
                                 <table class="table table-hover table-striped table-bordered">
                                     <thead>
                                         <tr>
@@ -222,6 +222,9 @@ class FormatoF3View extends BaseView {
                                     </tbody>
                                 </table>
                             </div>
+
+                            <!-- Resumen del ítem -->
+                            ${this._renderItemResumen(cotizaciones)}
                         `
                             : `
                             <div class="alert alert-warning mb-0">
@@ -236,6 +239,91 @@ class FormatoF3View extends BaseView {
     });
 
     container.innerHTML = html;
+  }
+
+  /**
+   * Renderiza el resumen del ítem con los mejores proveedores
+   * @param {Array} cotizaciones - Array de cotizaciones del ítem
+   * @returns {string} HTML del resumen
+   * @private
+   */
+  _renderItemResumen(cotizaciones) {
+    if (!cotizaciones || cotizaciones.length === 0) {
+      return '';
+    }
+
+    // Calcular valor más económico (menor precio)
+    let valorMasEconomico = null;
+    let proveedorValorEconomico = null;
+    if (cotizaciones.length > 0) {
+      valorMasEconomico = cotizaciones.reduce((mejor, actual) => {
+        const mejorValor = mejor.valorTotalCotizado || Infinity;
+        const actualValor = actual.valorTotalCotizado || Infinity;
+        return actualValor < mejorValor ? actual : mejor;
+      });
+      proveedorValorEconomico = valorMasEconomico.proveedor || '-';
+    }
+
+    // Calcular tiempo de entrega más corto (menor tiempo)
+    let tiempoMasCorto = null;
+    let proveedorTiempoCorto = null;
+    if (cotizaciones.length > 0) {
+      tiempoMasCorto = cotizaciones.reduce((mejor, actual) => {
+        const mejorTiempo =
+          mejor.tiempoEntregaDias !== undefined &&
+          mejor.tiempoEntregaDias !== null
+            ? mejor.tiempoEntregaDias
+            : Infinity;
+        const actualTiempo =
+          actual.tiempoEntregaDias !== undefined &&
+          actual.tiempoEntregaDias !== null
+            ? actual.tiempoEntregaDias
+            : Infinity;
+        return actualTiempo < mejorTiempo ? actual : mejor;
+      });
+      proveedorTiempoCorto = tiempoMasCorto.proveedor || '-';
+    }
+
+    // Calcular condición de pago más favorable (menor número de días)
+    let condicionMasFavorable = null;
+    let proveedorCondicionFavorable = null;
+    if (cotizaciones.length > 0) {
+      condicionMasFavorable = cotizaciones.reduce((mejor, actual) => {
+        const mejorCondicion =
+          mejor.condicionPago !== undefined && mejor.condicionPago !== null
+            ? typeof mejor.condicionPago === 'number'
+              ? mejor.condicionPago
+              : parseInt(mejor.condicionPago) || Infinity
+            : Infinity;
+        const actualCondicion =
+          actual.condicionPago !== undefined && actual.condicionPago !== null
+            ? typeof actual.condicionPago === 'number'
+              ? actual.condicionPago
+              : parseInt(actual.condicionPago) || Infinity
+            : Infinity;
+        return actualCondicion < mejorCondicion ? actual : mejor;
+      });
+      proveedorCondicionFavorable = condicionMasFavorable.proveedor || '-';
+    }
+
+    return `
+            <div class="card bg-light border">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Resumen del ítem:</h6>
+                    <ul class="mb-0" style="list-style: none; padding: 0;">
+                        <li class="mb-2">
+                            <strong>Valor más económico:</strong> ${proveedorValorEconomico}
+                        </li>
+                        <li class="mb-2">
+                            <strong>Tiempo de entrega más corto:</strong> ${proveedorTiempoCorto}
+                        </li>
+                        <li class="mb-0">
+                            <strong>Condición de pago más favorable:</strong> ${proveedorCondicionFavorable}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        `;
   }
 
   /**
