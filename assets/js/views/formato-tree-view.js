@@ -208,8 +208,10 @@ class FormatoTreeView extends BaseView {
             this._showFormatoF3();
         } else if (formatoId === 'F4') {
             this._showFormatoF4();
+        } else if (formatoId === 'F6') {
+            this._showFormatoF6();
         } else {
-            // Para otros formatos (F6, F8) mostrar mensaje informativo
+            // Para otros formatos (F8) mostrar mensaje informativo
             this._showFormatoInfo(formatoId);
         }
     }
@@ -284,6 +286,11 @@ class FormatoTreeView extends BaseView {
             f4Container.style.display = 'none';
         }
         
+        const f6Container = document.getElementById('formatoF6Container');
+        if (f6Container) {
+            f6Container.style.display = 'none';
+        }
+        
         // Mostrar contenedor F3
         const f3Container = document.getElementById('formatoF3Container');
         if (f3Container) {
@@ -321,6 +328,11 @@ class FormatoTreeView extends BaseView {
             f1Container.style.display = 'none';
         }
         
+        const f6Container = document.getElementById('formatoF6Container');
+        if (f6Container) {
+            f6Container.style.display = 'none';
+        }
+        
         // Mostrar contenedor F4
         const f4Container = document.getElementById('formatoF4Container');
         if (f4Container) {
@@ -337,6 +349,48 @@ class FormatoTreeView extends BaseView {
         
         // Resaltar el formato seleccionado en el árbol
         this._highlightSelectedFormato('F4');
+    }
+    
+    /**
+     * Muestra el formulario F6 (Orden de Compra)
+     * @private
+     */
+    _showFormatoF6() {
+        console.log('✅ FormatoTreeView: Mostrando formulario F6');
+        
+        const emptyMessage = document.getElementById('formatoEmptyMessage');
+        if (emptyMessage) {
+            emptyMessage.style.display = 'none';
+        }
+        
+        const f1Container = document.getElementById('formatoF1Container');
+        if (f1Container) {
+            f1Container.style.display = 'none';
+        }
+        
+        const f3Container = document.getElementById('formatoF3Container');
+        if (f3Container) {
+            f3Container.style.display = 'none';
+        }
+        
+        const f4Container = document.getElementById('formatoF4Container');
+        if (f4Container) {
+            f4Container.style.display = 'none';
+        }
+        
+        const f6Container = document.getElementById('formatoF6Container');
+        if (f6Container) {
+            f6Container.style.display = 'block';
+            console.log('✅ FormatoTreeView: Formulario F6 visible');
+        } else {
+            console.error('❌ FormatoTreeView: No se encontró el contenedor formatoF6Container');
+        }
+        
+        if (this.eventManager && typeof this.eventManager.emit === 'function') {
+            this.eventManager.emit('formato:selected', { formatoId: 'F6' });
+        }
+        
+        this._highlightSelectedFormato('F6');
     }
     
     /**

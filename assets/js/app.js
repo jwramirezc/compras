@@ -39,6 +39,8 @@ class App {
             this.f1Service.itemService = this.i2Service; // Inyectar dependencia
             this.f3Model = new FormatoF3Model();
             this.f4Service = new FormatoF4Service();
+            this.f6Service = new FormatoF6Service();
+            this.i7Service = new ItemI7Service();
 
             // Inicializar vistas
             this.i2View = new ItemI2View('itemI2ModalContainer');
@@ -55,6 +57,14 @@ class App {
             // Inicializar vista F4
             this.f4View = new FormatoF4View('formatoF4Container');
             this.f4View.render(); // Renderizar vista F4 (inicialmente oculta)
+
+            // Inicializar vista F6
+            this.f6View = new FormatoF6View('formatoF6Container');
+            this.f6View.render(); // Renderizar vista F6 (inicialmente oculta)
+
+            // Inicializar vista I7
+            this.i7View = new ItemI7View('itemI7ModalContainer');
+            this.i7View.render(); // Renderizar modal I7
 
             // Inicializar árbol de formatos (debe ir después para poder acceder a f1View)
             this.treeView = new FormatoTreeView('formatoTreeViewContainer');
@@ -112,6 +122,28 @@ class App {
                 this.eventManager
             );
             this.f4Controller.init();
+
+            // Inicializar controlador I7
+            this.i7Controller = new ItemI7Controller(
+                this.i7View,
+                this.i7Service,
+                this.f4Service,
+                this.i2Service,
+                this.eventManager
+            );
+            this.i7Controller.init();
+
+            // Inicializar controlador F6
+            this.f6Controller = new FormatoF6Controller(
+                this.f6View,
+                this.f6Service,
+                this.f1Service,
+                this.i2Service,
+                this.f4Service,
+                this.i7Service,
+                this.eventManager
+            );
+            this.f6Controller.init();
 
             // Configurar manejo de errores para UI
             this.eventManager.on('error:user', (data) => {
