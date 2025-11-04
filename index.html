@@ -28,14 +28,19 @@
 
     <div class="container-fluid mt-4">
         <div class="row">
-            <div class="col-12">
-                <!-- Contenedor principal para F1 -->
+            <!-- Columna izquierda: Árbol de formatos -->
+            <div class="col-md-2 mb-4">
+                <div id="formatoTreeViewContainer"></div>
+            </div>
+            
+            <!-- Columna derecha: Contenedor principal para F1 -->
+            <div class="col-md-10">
                 <div id="formatoF1Container"></div>
-
-                <!-- Modal para I2 (se renderizará dinámicamente) -->
-                <div id="itemI2ModalContainer"></div>
             </div>
         </div>
+        
+        <!-- Modal para I2 (se renderizará dinámicamente) -->
+        <div id="itemI2ModalContainer"></div>
     </div>
 
     <!-- Bootstrap 5 JS Bundle -->
@@ -63,6 +68,7 @@
     <!-- Views -->
     <script src="assets/js/views/item-i2-view.js"></script>
     <script src="assets/js/views/formato-f1-view.js"></script>
+    <script src="assets/js/views/formato-tree-view.js"></script>
 
     <!-- Controllers -->
     <script src="assets/js/controllers/item-i2-controller.js"></script>

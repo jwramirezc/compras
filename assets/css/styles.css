@@ -153,6 +153,170 @@ select[disabled] {
     color: #495057;
 }
 
+/* Estilos para FormatoTreeView - Compacto con líneas jerárquicas */
+.formato-tree-container {
+    padding: 5px;
+}
+
+.formato-tree-container .card {
+    max-width: 100%;
+    width: 100%;
+}
+
+.formato-tree-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+}
+
+.formato-tree-item {
+    margin-bottom: 15px;
+    position: relative;
+}
+
+.formato-tree-node {
+    position: relative;
+    min-height: 35px;
+}
+
+/* F1 no debe tener tabulación */
+.formato-tree-item[data-level="0"] .formato-tree-node {
+    padding-left: 0;
+}
+
+/* F3, F6, F8 deben tener tabulación (hijos de F1) */
+.formato-tree-item[data-level="1"] .formato-tree-node {
+    padding-left: 28px;
+}
+
+/* F4 debe tener tabulación adicional para mostrar dependencia de F3 */
+.formato-tree-item[data-level="2"] .formato-tree-node {
+    padding-left: 70px;
+}
+
+/* Líneas horizontales para conectar con el padre (---) */
+.tree-line-horizontal {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 2px;
+    background-color: #6c757d;
+    opacity: 0.7;
+    transform: translateY(-50%);
+}
+
+.tree-line-horizontal[data-level="0"] {
+    display: none; /* No mostrar línea horizontal para F1 (nivel raíz) */
+}
+
+/* Línea horizontal para F3, F6, F8 (hijos directos de F1) */
+.tree-line-horizontal[data-level="1"] {
+    width: 24px;
+    left: 0;
+}
+
+/* Línea horizontal para F4 (hijo de F3) */
+.tree-line-horizontal[data-level="2"] {
+    width: 24px;
+    left: 0;
+}
+
+/* Líneas verticales para conectar niveles cuando hay hijos */
+.tree-line-vertical {
+    position: absolute;
+    left: 0;
+    width: 2px;
+    background-color: #6c757d;
+    opacity: 0.7;
+}
+
+.tree-line-vertical[data-level="0"] {
+    display: none; /* No mostrar línea vertical para el nivel raíz (F1) */
+}
+
+/* Línea vertical para nivel 1 - conectar entre elementos del mismo nivel (F3-F6-F8 como hijos de F1) */
+.formato-tree-item[data-level="1"][data-is-last="false"] .tree-line-vertical {
+    top: 0;
+    height: 100%;
+    left: 0;
+    display: block;
+}
+
+/* Línea vertical para nivel 1 último (F8) - solo hasta la mitad */
+.formato-tree-item[data-level="1"][data-is-last="true"] .tree-line-vertical {
+    top: 0;
+    height: 50%;
+    left: 0;
+    display: block;
+}
+
+/* Línea vertical para nivel 2 (F4) - F4 es hijo de F3, solo necesita línea vertical cortada */
+.formato-tree-item[data-level="2"][data-is-last="true"] .tree-line-vertical {
+    top: 0;
+    height: 50%;
+    left: 0;
+    display: block;
+}
+
+.formato-card {
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 8px 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    transition: all 0.2s ease;
+    position: relative;
+    margin-left: 0;
+    margin-top: 5px;
+}
+
+.formato-card:hover {
+    border-color: #6c757d;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    transform: translateX(2px);
+}
+
+.formato-info {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.formato-code {
+    font-size: 0.85rem;
+    margin-bottom: 2px;
+    line-height: 1.2;
+}
+
+.formato-name {
+    font-size: 0.75rem;
+    margin: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.formato-actions {
+    margin-left: 8px;
+    flex-shrink: 0;
+}
+
+.formato-open-btn {
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 0.7rem;
+}
+
+.formato-open-btn:hover {
+    transform: scale(1.15);
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
     .btn-toolbar {
@@ -166,5 +330,23 @@ select[disabled] {
     
     .table-responsive {
         font-size: 0.875rem;
+    }
+    
+    .formato-card {
+        padding: 6px 8px;
+    }
+    
+    .formato-code {
+        font-size: 0.8rem;
+    }
+    
+    .formato-name {
+        font-size: 0.7rem;
+    }
+    
+    .formato-open-btn {
+        width: 20px;
+        height: 20px;
+        font-size: 0.6rem;
     }
 }

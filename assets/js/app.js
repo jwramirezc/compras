@@ -42,6 +42,10 @@ class App {
             this.i2View = new ItemI2View('itemI2ModalContainer');
             this.i2View.render(); // Renderizar modal
 
+            // Inicializar árbol de formatos
+            this.treeView = new FormatoTreeView('formatoTreeViewContainer');
+            this.treeView.render(); // Renderizar árbol de formatos
+
             this.f1View = new FormatoF1View('formatoF1Container');
             this.f1View.render(); // Renderizar vista principal
 
