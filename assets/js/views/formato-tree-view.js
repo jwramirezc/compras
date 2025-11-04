@@ -204,8 +204,12 @@ class FormatoTreeView extends BaseView {
         // Manejar la visualización según el formato seleccionado
         if (formatoId === 'F1') {
             this._showFormatoF1();
+        } else if (formatoId === 'F3') {
+            this._showFormatoF3();
+        } else if (formatoId === 'F4') {
+            this._showFormatoF4();
         } else {
-            // Para otros formatos (F3, F4, F6, F8) mostrar mensaje informativo
+            // Para otros formatos (F6, F8) mostrar mensaje informativo
             this._showFormatoInfo(formatoId);
         }
     }
@@ -254,6 +258,85 @@ class FormatoTreeView extends BaseView {
         
         // Resaltar el formato seleccionado en el árbol
         this._highlightSelectedFormato('F1');
+    }
+    
+    /**
+     * Muestra el formulario F3 (Resumen de Cotizaciones)
+     * @private
+     */
+    _showFormatoF3() {
+        console.log('✅ FormatoTreeView: Mostrando formulario F3');
+        
+        // Ocultar mensaje vacío
+        const emptyMessage = document.getElementById('formatoEmptyMessage');
+        if (emptyMessage) {
+            emptyMessage.style.display = 'none';
+        }
+        
+        // Ocultar contenedores F1 y F4
+        const f1Container = document.getElementById('formatoF1Container');
+        if (f1Container) {
+            f1Container.style.display = 'none';
+        }
+        
+        const f4Container = document.getElementById('formatoF4Container');
+        if (f4Container) {
+            f4Container.style.display = 'none';
+        }
+        
+        // Mostrar contenedor F3
+        const f3Container = document.getElementById('formatoF3Container');
+        if (f3Container) {
+            f3Container.style.display = 'block';
+            console.log('✅ FormatoTreeView: Formulario F3 visible');
+        } else {
+            console.error('❌ FormatoTreeView: No se encontró el contenedor formatoF3Container');
+        }
+        
+        // Emitir evento para que el controlador cargue los datos
+        if (this.eventManager && typeof this.eventManager.emit === 'function') {
+            this.eventManager.emit('formato:selected', { formatoId: 'F3' });
+        }
+        
+        // Resaltar el formato seleccionado en el árbol
+        this._highlightSelectedFormato('F3');
+    }
+    
+    /**
+     * Muestra el formulario F4 (Cotizaciones)
+     * @private
+     */
+    _showFormatoF4() {
+        console.log('✅ FormatoTreeView: Mostrando formulario F4');
+        
+        // Ocultar mensaje vacío
+        const emptyMessage = document.getElementById('formatoEmptyMessage');
+        if (emptyMessage) {
+            emptyMessage.style.display = 'none';
+        }
+        
+        // Ocultar contenedor F1
+        const f1Container = document.getElementById('formatoF1Container');
+        if (f1Container) {
+            f1Container.style.display = 'none';
+        }
+        
+        // Mostrar contenedor F4
+        const f4Container = document.getElementById('formatoF4Container');
+        if (f4Container) {
+            f4Container.style.display = 'block';
+            console.log('✅ FormatoTreeView: Formulario F4 visible');
+        } else {
+            console.error('❌ FormatoTreeView: No se encontró el contenedor formatoF4Container');
+        }
+        
+        // Emitir evento para que el controlador cargue los datos
+        if (this.eventManager && typeof this.eventManager.emit === 'function') {
+            this.eventManager.emit('formato:selected', { formatoId: 'F4' });
+        }
+        
+        // Resaltar el formato seleccionado en el árbol
+        this._highlightSelectedFormato('F4');
     }
     
     /**

@@ -37,6 +37,8 @@ class App {
             this.i2Service = new ItemI2Service();
             this.f1Service = new FormatoF1Service();
             this.f1Service.itemService = this.i2Service; // Inyectar dependencia
+            this.f3Model = new FormatoF3Model();
+            this.f4Service = new FormatoF4Service();
 
             // Inicializar vistas
             this.i2View = new ItemI2View('itemI2ModalContainer');
@@ -45,6 +47,14 @@ class App {
             // Inicializar vistas
             this.f1View = new FormatoF1View('formatoF1Container');
             this.f1View.render(); // Renderizar vista principal (inicialmente oculta)
+
+            // Inicializar vista F3
+            this.f3View = new FormatoF3View('formatoF3Container');
+            this.f3View.render(); // Renderizar vista F3 (inicialmente oculta)
+
+            // Inicializar vista F4
+            this.f4View = new FormatoF4View('formatoF4Container');
+            this.f4View.render(); // Renderizar vista F4 (inicialmente oculta)
 
             // Inicializar árbol de formatos (debe ir después para poder acceder a f1View)
             this.treeView = new FormatoTreeView('formatoTreeViewContainer');
@@ -79,6 +89,29 @@ class App {
                 this.eventManager
             );
             this.f1Controller.init();
+
+            // Inicializar controlador F3
+            this.f3Controller = new FormatoF3Controller(
+                this.f3View,
+                this.f3Model,
+                this.f1Service,
+                this.i2Service,
+                this.f4Service,
+                this.f4View,
+                null, // f4Controller no se necesita en F3
+                this.eventManager
+            );
+            this.f3Controller.init();
+
+            // Inicializar controlador F4
+            this.f4Controller = new FormatoF4Controller(
+                this.f4View,
+                this.f4Service,
+                this.f1Service,
+                this.i2Service,
+                this.eventManager
+            );
+            this.f4Controller.init();
 
             // Configurar manejo de errores para UI
             this.eventManager.on('error:user', (data) => {

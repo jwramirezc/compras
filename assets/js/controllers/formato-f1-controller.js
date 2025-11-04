@@ -381,6 +381,15 @@ class FormatoF1Controller extends BaseController {
           }
         }
 
+        // Emitir eventos para que otros componentes puedan escuchar
+        if (this.eventManager) {
+          if (isNewRecord) {
+            this.eventManager.emit('f1:created', { f1Id: result.id });
+          } else {
+            this.eventManager.emit('f1:updated', { f1Id: result.id });
+          }
+        }
+
         // Refrescar la vista con los datos guardados
         this.refresh();
         this.refreshItems();

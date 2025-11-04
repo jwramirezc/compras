@@ -32,17 +32,19 @@
             <div class="col-md-2 mb-4">
                 <div id="formatoTreeViewContainer"></div>
             </div>
-            
-            <!-- Columna derecha: Contenedor principal para F1 -->
+
+            <!-- Columna derecha: Contenedor principal para F1, F3 y F4 -->
             <div class="col-md-10">
                 <div id="formatoF1Container" style="display: none;"></div>
+                <div id="formatoF3Container" style="display: none;"></div>
+                <div id="formatoF4Container" style="display: none;"></div>
                 <div id="formatoEmptyMessage" class="text-center text-muted p-5">
                     <i class="fas fa-hand-pointer fa-3x mb-3"></i>
                     <p class="h5">Seleccione un formato del árbol de procesos para comenzar</p>
                 </div>
             </div>
         </div>
-        
+
         <!-- Modal para I2 (se renderizará dinámicamente) -->
         <div id="itemI2ModalContainer"></div>
     </div>
@@ -64,19 +66,26 @@
     <!-- Models -->
     <script src="assets/js/models/formato-f1-model.js"></script>
     <script src="assets/js/models/item-i2-model.js"></script>
+    <script src="assets/js/models/formato-f3-model.js"></script>
+    <script src="assets/js/models/formato-f4-model.js"></script>
 
     <!-- Services -->
     <script src="assets/js/services/item-i2-service.js"></script>
     <script src="assets/js/services/formato-f1-service.js"></script>
+    <script src="assets/js/services/formato-f4-service.js"></script>
 
     <!-- Views -->
     <script src="assets/js/views/item-i2-view.js"></script>
     <script src="assets/js/views/formato-f1-view.js"></script>
     <script src="assets/js/views/formato-tree-view.js"></script>
+    <script src="assets/js/views/formato-f3-view.js"></script>
+    <script src="assets/js/views/formato-f4-view.js"></script>
 
     <!-- Controllers -->
     <script src="assets/js/controllers/item-i2-controller.js"></script>
     <script src="assets/js/controllers/formato-f1-controller.js"></script>
+    <script src="assets/js/controllers/formato-f3-controller.js"></script>
+    <script src="assets/js/controllers/formato-f4-controller.js"></script>
 
     <!-- App Initialization -->
     <script src="assets/js/app.js"></script>
