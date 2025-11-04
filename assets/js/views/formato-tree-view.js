@@ -6,6 +6,13 @@ class FormatoTreeView extends BaseView {
     constructor(containerId = 'formatoTreeViewContainer') {
         super(containerId);
         this.formatoData = this._getFormatoData();
+        // Inicializar EventManager correctamente
+        if (window.EventManager) {
+            this.eventManager = new window.EventManager();
+        } else {
+            this.eventManager = null;
+            console.warn('⚠️ FormatoTreeView: EventManager no disponible');
+        }
     }
 
     /**
@@ -181,15 +188,97 @@ class FormatoTreeView extends BaseView {
         console.log(`🔵 FormatoTreeView: Clic en formato ${formatoId}`);
         
         // Emitir evento para que otros componentes puedan escuchar
-        if (this.eventManager) {
+        if (this.eventManager && typeof this.eventManager.emit === 'function') {
             this.eventManager.emit('formato:selected', { formatoId });
         } else if (window.EventManager) {
-            const eventManager = new window.EventManager();
-            eventManager.emit('formato:selected', { formatoId });
+            try {
+                const eventManager = new window.EventManager();
+                if (eventManager && typeof eventManager.emit === 'function') {
+                    eventManager.emit('formato:selected', { formatoId });
+                }
+            } catch (error) {
+                console.error('❌ FormatoTreeView: Error al emitir evento', error);
+            }
         }
         
-        // Mostrar mensaje (en producción esto abriría la vista correspondiente)
-        this._showFormatoInfo(formatoId);
+        // Manejar la visualización según el formato seleccionado
+        if (formatoId === 'F1') {
+            this._showFormatoF1();
+        } else {
+            // Para otros formatos (F3, F4, F6, F8) mostrar mensaje informativo
+            this._showFormatoInfo(formatoId);
+        }
+    }
+    
+    /**
+     * Muestra el formulario F1 (Solicitud de compra) y la vista previa
+     * @private
+     */
+    _showFormatoF1() {
+        console.log('✅ FormatoTreeView: Mostrando formulario F1 y vista previa');
+        
+        // Ocultar mensaje vacío
+        const emptyMessage = document.getElementById('formatoEmptyMessage');
+        if (emptyMessage) {
+            emptyMessage.style.display = 'none';
+        }
+        
+        // Mostrar contenedor F1 (que incluye el formulario y la vista previa)
+        const f1Container = document.getElementById('formatoF1Container');
+        if (f1Container) {
+            f1Container.style.display = 'block';
+            console.log('✅ FormatoTreeView: Formulario F1 visible');
+        } else {
+            console.error('❌ FormatoTreeView: No se encontró el contenedor formatoF1Container');
+        }
+        
+        // Asegurar que la vista previa esté visible (mostrar el mensaje inicial si no hay datos)
+        const previewAlert = document.getElementById('previewAlert');
+        const previewContent = document.getElementById('f1PreviewContent');
+        const f1Preview = document.getElementById('f1Preview');
+        
+        if (f1Preview) {
+            f1Preview.style.display = 'block';
+            console.log('✅ FormatoTreeView: Vista previa visible');
+        }
+        
+        if (previewAlert) {
+            previewAlert.style.display = 'block';
+        }
+        
+        if (previewContent) {
+            // La vista previa con contenido solo se muestra después de guardar
+            // Por ahora, solo mostramos el mensaje inicial
+            previewContent.style.display = 'none';
+        }
+        
+        // Resaltar el formato seleccionado en el árbol
+        this._highlightSelectedFormato('F1');
+    }
+    
+    /**
+     * Resalta el formato seleccionado en el árbol
+     * @param {string} formatoId - ID del formato seleccionado
+     * @private
+     */
+    _highlightSelectedFormato(formatoId) {
+        // Remover resaltado de todos los formatos
+        const allCards = document.querySelectorAll('.formato-card');
+        allCards.forEach(card => {
+            card.classList.remove('formato-selected');
+            card.style.backgroundColor = '#ffffff';
+            card.style.borderColor = '#dee2e6';
+        });
+        
+        // Resaltar el formato seleccionado
+        const selectedCard = document.querySelector(`.formato-card[data-formato-id="${formatoId}"]`);
+        if (selectedCard) {
+            selectedCard.classList.add('formato-selected');
+            selectedCard.style.backgroundColor = '#f0f0f0';
+            selectedCard.style.borderColor = '#6c757d';
+            selectedCard.style.borderWidth = '2px';
+            console.log(`✅ FormatoTreeView: Formato ${formatoId} resaltado`);
+        }
     }
 
     /**

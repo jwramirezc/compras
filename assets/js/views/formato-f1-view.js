@@ -114,11 +114,11 @@ class FormatoF1View extends BaseView {
                                                 <table class="table table-sm table-bordered mb-0" id="previewItemsTable" style="font-size: 9pt;">
                                                     <thead style="background-color: #e9ecef;">
                                                         <tr>
-                                                            <th style="width: 20%;">PRODUCTO/SERVICIO</th>
-                                                            <th style="width: 20%;">ESPECIFICACIONES</th>
-                                                            <th style="width: 15%;">UNIDADES</th>
-                                                            <th style="width: 20%;">OBSERVACIONES</th>
-                                                            <th style="width: 15%;">ADJUNTOS</th>
+                                                            <th style="width: 20%; text-align: center;">PRODUCTO/SERVICIO</th>
+                                                            <th style="width: 20%; text-align: center;">ESPECIFICACIONES</th>
+                                                            <th style="width: 15%; text-align: center;">UNIDADES</th>
+                                                            <th style="width: 20%; text-align: center;">OBSERVACIONES</th>
+                                                            <th style="width: 15%; text-align: center;">ADJUNTOS</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody id="previewItemsTableBody">

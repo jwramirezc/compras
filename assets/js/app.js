@@ -42,12 +42,26 @@ class App {
             this.i2View = new ItemI2View('itemI2ModalContainer');
             this.i2View.render(); // Renderizar modal
 
-            // Inicializar árbol de formatos
+            // Inicializar vistas
+            this.f1View = new FormatoF1View('formatoF1Container');
+            this.f1View.render(); // Renderizar vista principal (inicialmente oculta)
+
+            // Inicializar árbol de formatos (debe ir después para poder acceder a f1View)
             this.treeView = new FormatoTreeView('formatoTreeViewContainer');
             this.treeView.render(); // Renderizar árbol de formatos
-
-            this.f1View = new FormatoF1View('formatoF1Container');
-            this.f1View.render(); // Renderizar vista principal
+            
+            // Suscribirse a eventos del árbol para mostrar formularios
+            if (this.eventManager) {
+                this.eventManager.on('formato:selected', (data) => {
+                    if (data && data.formatoId === 'F1') {
+                        console.log('📢 App: Evento formato:selected recibido para F1');
+                        // El árbol ya maneja la visualización, pero podemos refrescar si es necesario
+                        if (this.f1Controller) {
+                            this.f1Controller.refresh();
+                        }
+                    }
+                });
+            }
 
             // Inicializar controladores
             this.i2Controller = new ItemI2Controller(

@@ -277,6 +277,13 @@ select[disabled] {
     transform: translateX(2px);
 }
 
+.formato-card.formato-selected {
+    background-color: #f0f0f0 !important;
+    border-color: #6c757d !important;
+    border-width: 2px !important;
+    box-shadow: 0 2px 8px rgba(108, 117, 125, 0.3) !important;
+}
+
 .formato-info {
     flex-grow: 1;
     min-width: 0;
