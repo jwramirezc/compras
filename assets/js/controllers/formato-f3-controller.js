@@ -235,23 +235,6 @@ class FormatoF3Controller extends BaseController {
                     </div>
                 </div>
             </div>
-
-            <!-- Tabla de Cotizaciones -->
-            <div class="card shadow-sm">
-                <div class="card-header bg-secondary text-white">
-                    <h5 class="mb-0">
-                        <i class="fas fa-list me-2"></i>Cotizaciones Registradas
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <div id="f4CotizacionesTableContainer">
-                        <div class="alert alert-info">
-                            <i class="fas fa-info-circle me-2"></i>
-                            Seleccione un ítem para ver sus cotizaciones.
-                        </div>
-                    </div>
-                </div>
-            </div>
         `;
 
         f4FormContainer.innerHTML = html;
@@ -259,53 +242,6 @@ class FormatoF3Controller extends BaseController {
     }
 
 
-    /**
-     * Renderiza la tabla de cotizaciones
-     * @param {Array} cotizaciones - Array de cotizaciones
-     * @returns {string} HTML de la tabla
-     * @private
-     */
-    _renderCotizacionesTable(cotizaciones) {
-        if (!cotizaciones || cotizaciones.length === 0) {
-            return `
-                <div class="alert alert-warning">
-                    <i class="fas fa-exclamation-triangle me-2"></i>
-                    No hay cotizaciones registradas para este ítem.
-                </div>
-            `;
-        }
-
-        let tableRows = '';
-        cotizaciones.forEach((cot) => {
-            const valor = cot.valorTotalCotizado || 0;
-            tableRows += `
-                <tr>
-                    <td>${cot.proveedor || '-'}</td>
-                    <td style="text-align: right;">${this._formatCurrency(valor)}</td>
-                    <td style="text-align: right;">${cot.tiempoEntregaDias || '-'}</td>
-                    <td>${cot.condicionPago || '-'}</td>
-                </tr>
-            `;
-        });
-
-        return `
-            <div class="table-responsive">
-                <table class="table table-hover table-striped table-bordered">
-                    <thead>
-                        <tr>
-                            <th style="text-align: center;">Proveedor</th>
-                            <th style="text-align: center;">Valor total cotizado</th>
-                            <th style="text-align: center;">Tiempo de entrega (días)</th>
-                            <th style="text-align: center;">Condición de pago</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${tableRows}
-                    </tbody>
-                </table>
-            </div>
-        `;
-    }
 
     /**
      * Adjunta event listeners al formulario F4 y al selector de ítem
@@ -322,11 +258,9 @@ class FormatoF3Controller extends BaseController {
                     if (selectedOption) {
                         const itemData = JSON.parse(selectedOption.getAttribute('data-item'));
                         this._showItemForm(itemId, itemData);
-                        this._showItemCotizaciones(itemId);
                     }
                 } else {
                     this._hideItemForm();
-                    this._hideItemCotizaciones();
                 }
             });
         }
@@ -412,35 +346,6 @@ class FormatoF3Controller extends BaseController {
     }
 
     /**
-     * Muestra las cotizaciones del ítem seleccionado
-     * @param {string} itemId - ID del ítem
-     * @private
-     */
-    _showItemCotizaciones(itemId) {
-        const container = document.getElementById('f4CotizacionesTableContainer');
-        if (!container) return;
-
-        const cotizaciones = this.cotizacionesByItem[itemId] || [];
-        container.innerHTML = this._renderCotizacionesTable(cotizaciones);
-    }
-
-    /**
-     * Oculta las cotizaciones
-     * @private
-     */
-    _hideItemCotizaciones() {
-        const container = document.getElementById('f4CotizacionesTableContainer');
-        if (container) {
-            container.innerHTML = `
-                <div class="alert alert-info">
-                    <i class="fas fa-info-circle me-2"></i>
-                    Seleccione un ítem para ver sus cotizaciones.
-                </div>
-            `;
-        }
-    }
-
-    /**
      * Guarda una cotización
      * @param {string} itemId - ID del ítem
      * @param {Object} data - Datos de la cotización
@@ -456,9 +361,6 @@ class FormatoF3Controller extends BaseController {
                 // Actualizar cotizacionesByItem desde el servicio
                 const cotizaciones = this.f4Service.getByI2Id(itemId);
                 this.cotizacionesByItem[itemId] = cotizaciones;
-
-                // Actualizar tabla de cotizaciones del ítem seleccionado
-                this._showItemCotizaciones(itemId);
 
                 // Limpiar formulario pero mantener el ítem seleccionado
                 const form = document.getElementById('f4CotizacionForm');

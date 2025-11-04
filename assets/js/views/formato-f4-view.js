@@ -146,23 +146,6 @@ class FormatoF4View extends BaseView {
                             </div>
                         </div>
                     </div>
-
-                    <!-- Tabla de Cotizaciones -->
-                    <div class="card shadow-sm">
-                        <div class="card-header bg-secondary text-white">
-                            <h5 class="mb-0">
-                                <i class="fas fa-list me-2"></i>Cotizaciones Registradas
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <div id="f4CotizacionesTableContainer">
-                                <div class="alert alert-info">
-                                    <i class="fas fa-info-circle me-2"></i>
-                                    Seleccione un ítem para ver sus cotizaciones.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         `;
@@ -247,10 +230,8 @@ class FormatoF4View extends BaseView {
                 const selectedOption = e.target.querySelector(`option[value="${itemId}"]`);
                 const itemData = selectedOption ? JSON.parse(selectedOption.getAttribute('data-item')) : null;
                 this._showItemForm(itemId, itemData);
-                this._showItemCotizaciones(itemId);
             } else {
                 this._hideItemForm();
-                this._hideItemCotizaciones();
             }
         });
     }
@@ -302,34 +283,6 @@ class FormatoF4View extends BaseView {
         }
     }
 
-    /**
-     * Muestra las cotizaciones del ítem seleccionado
-     * @param {string} itemId - ID del ítem
-     * @private
-     */
-    _showItemCotizaciones(itemId) {
-        const container = document.getElementById('f4CotizacionesTableContainer');
-        if (!container) return;
-
-        const cotizaciones = this.cotizacionesByItem[itemId] || [];
-        container.innerHTML = this._renderCotizacionesTable(cotizaciones);
-    }
-
-    /**
-     * Oculta las cotizaciones
-     * @private
-     */
-    _hideItemCotizaciones() {
-        const container = document.getElementById('f4CotizacionesTableContainer');
-        if (container) {
-            container.innerHTML = `
-                <div class="alert alert-info">
-                    <i class="fas fa-info-circle me-2"></i>
-                    Seleccione un ítem para ver sus cotizaciones.
-                </div>
-            `;
-        }
-    }
 
 
     /**
@@ -428,21 +381,16 @@ class FormatoF4View extends BaseView {
     }
 
     /**
-     * Actualiza la tabla de cotizaciones del ítem seleccionado
+     * Actualiza y limpia el formulario después de guardar
      * @param {string} itemId - ID del ítem
-     * @param {Array} cotizaciones - Array de cotizaciones
+     * @param {Array} cotizaciones - Array de cotizaciones (no se usa pero se mantiene para compatibilidad)
      */
     updateItemCotizaciones(itemId, cotizaciones) {
         const selector = document.getElementById('f4ItemSelector');
         const currentItemId = selector ? selector.value : null;
 
-        // Solo actualizar si es el ítem actualmente seleccionado
+        // Solo limpiar si es el ítem actualmente seleccionado
         if (currentItemId === itemId) {
-            const tableContainer = document.getElementById('f4CotizacionesTableContainer');
-            if (tableContainer) {
-                tableContainer.innerHTML = this._renderCotizacionesTable(cotizaciones);
-            }
-
             // Actualizar cotizacionesByItem
             if (this.cotizacionesByItem) {
                 this.cotizacionesByItem[itemId] = cotizaciones;
