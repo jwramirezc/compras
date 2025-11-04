@@ -92,6 +92,28 @@ class ItemI2View extends BaseView {
      */
     attachEventListeners() {
         // No hay listeners especiales para los nuevos campos
+        
+        // Listener para limpiar backdrop cuando se cierra el modal con data-bs-dismiss
+        const modalElement = document.getElementById(this.modalId);
+        if (modalElement) {
+            // Evento cuando el modal se oculta completamente (usando Bootstrap)
+            modalElement.addEventListener('hidden.bs.modal', () => {
+                console.log('📢 ItemI2View: Evento hidden.bs.modal recibido, limpiando backdrop');
+                this._cleanupModal();
+            });
+            
+            // También limpiar cuando se hace clic en el backdrop o fuera del modal
+            modalElement.addEventListener('click', (e) => {
+                if (e.target === modalElement) {
+                    // Se hizo clic en el backdrop (fuera del modal-content)
+                    console.log('📢 ItemI2View: Clic en backdrop detectado');
+                    // Bootstrap manejará el cierre, pero nos aseguramos de limpiar después
+                    setTimeout(() => {
+                        this._cleanupModal();
+                    }, 300);
+                }
+            });
+        }
     }
 
     /**

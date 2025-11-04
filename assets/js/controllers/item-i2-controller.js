@@ -18,11 +18,29 @@ class ItemI2Controller extends BaseController {
             saveBtn.addEventListener('click', () => this.handleSaveClick());
         }
 
-        // Resetear formulario al cerrar modal
+        // Resetear formulario y limpiar backdrop al cerrar modal
         const modal = document.getElementById(this.view.modalId);
         if (modal) {
+            // Evento cuando el modal se oculta completamente
             modal.addEventListener('hidden.bs.modal', () => {
+                console.log('📢 ItemI2Controller: Evento hidden.bs.modal recibido');
                 this.reset();
+                
+                // Limpiar backdrop y clases manualmente después de que Bootstrap cierre el modal
+                setTimeout(() => {
+                    console.log('🧹 ItemI2Controller: Limpiando backdrop después de cerrar modal');
+                    if (this.view && typeof this.view._cleanupModal === 'function') {
+                        this.view._cleanupModal();
+                    } else {
+                        // Fallback: limpiar manualmente si el método no está disponible
+                        this._cleanupModalFallback();
+                    }
+                }, 100);
+            });
+            
+            // Evento cuando el modal comienza a ocultarse
+            modal.addEventListener('hide.bs.modal', () => {
+                console.log('📢 ItemI2Controller: Evento hide.bs.modal recibido (modal comenzando a cerrarse)');
             });
         }
 
@@ -308,6 +326,42 @@ class ItemI2Controller extends BaseController {
     reset() {
         this.currentItemId = null;
         this.view.resetForm();
+    }
+    
+    /**
+     * Limpia el backdrop del modal (fallback si el método de la vista no está disponible)
+     * @private
+     */
+    _cleanupModalFallback() {
+        console.log('🧹 ItemI2Controller._cleanupModalFallback: Limpiando backdrop manualmente...');
+        
+        // Remover backdrop si existe
+        const backdrop = document.querySelector('.modal-backdrop');
+        if (backdrop) {
+            console.log('🧹 ItemI2Controller._cleanupModalFallback: Removiendo backdrop');
+            backdrop.remove();
+        }
+        
+        // Remover backdrop por ID si existe
+        const backdropById = document.getElementById('modalBackdrop');
+        if (backdropById) {
+            console.log('🧹 ItemI2Controller._cleanupModalFallback: Removiendo backdrop por ID');
+            backdropById.remove();
+        }
+        
+        // Remover clase modal-open del body
+        if (document.body.classList.contains('modal-open')) {
+            console.log('🧹 ItemI2Controller._cleanupModalFallback: Removiendo clase modal-open del body');
+            document.body.classList.remove('modal-open');
+        }
+        
+        // Remover padding-right que Bootstrap agrega
+        if (document.body.style.paddingRight) {
+            console.log('🧹 ItemI2Controller._cleanupModalFallback: Removiendo padding-right del body');
+            document.body.style.paddingRight = '';
+        }
+        
+        console.log('✅ ItemI2Controller._cleanupModalFallback: Limpieza completada');
     }
 
     /**
