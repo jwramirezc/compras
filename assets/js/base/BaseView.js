@@ -83,30 +83,58 @@ class BaseView {
      * @param {string} type - Tipo de alerta (success, danger, warning, info)
      */
     showAlert(message, type = 'info') {
+        console.log(`📢 showAlert: Mostrando alerta tipo "${type}" con mensaje: "${message}"`);
         const alertId = `alert-${Date.now()}`;
         const alertHtml = `
             <div id="${alertId}" class="alert alert-${type} alert-dismissible fade show" role="alert">
-                ${message}
+                <strong>${message}</strong>
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         `;
 
-        if (this.container) {
-            const firstChild = this.container.firstElementChild;
+        // Intentar usar el contenedor de la vista
+        let targetContainer = this.container;
+        
+        // Si no hay contenedor, intentar encontrar el contenedor por ID
+        if (!targetContainer && this.containerId) {
+            targetContainer = document.getElementById(this.containerId);
+            console.log(`📢 showAlert: Buscando contenedor por ID "${this.containerId}":`, targetContainer);
+        }
+        
+        // Si aún no hay contenedor, usar el body
+        if (!targetContainer) {
+            targetContainer = document.body;
+            console.warn('📢 showAlert: No se encontró contenedor, usando body');
+        }
+
+        if (targetContainer) {
+            const firstChild = targetContainer.firstElementChild;
             if (firstChild) {
                 firstChild.insertAdjacentHTML('beforebegin', alertHtml);
+                console.log('✅ showAlert: Alerta insertada antes del primer hijo');
             } else {
-                this.container.innerHTML = alertHtml;
+                targetContainer.insertAdjacentHTML('afterbegin', alertHtml);
+                console.log('✅ showAlert: Alerta insertada al inicio del contenedor');
             }
+
+            // Scroll al principio para ver el alert
+            window.scrollTo({ top: 0, behavior: 'smooth' });
 
             // Auto-cerrar después de 5 segundos
             setTimeout(() => {
                 const alert = document.getElementById(alertId);
                 if (alert) {
-                    const bsAlert = new bootstrap.Alert(alert);
-                    bsAlert.close();
+                    try {
+                        const bsAlert = new bootstrap.Alert(alert);
+                        bsAlert.close();
+                    } catch (error) {
+                        // Si Bootstrap no está disponible, remover manualmente
+                        alert.remove();
+                    }
                 }
             }, 5000);
+        } else {
+            console.error('❌ showAlert: No se pudo encontrar ningún contenedor para mostrar el alert');
         }
     }
 

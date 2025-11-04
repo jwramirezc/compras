@@ -28,7 +28,7 @@ class FormatoF1View extends BaseView {
                                 Complete el formulario a la derecha para ver la vista previa aquí.
                             </div>
                             
-                            <div id="f1PreviewContent" style="display: none;">
+                            <div id="f1PreviewContent" style="display: none !important;">
                                 <!-- Formato de Solicitud Estructurado -->
                                 <div class="form-preview-container" style="font-family: Arial, sans-serif; font-size: 11pt;">
                                     <!-- Encabezado -->
@@ -383,30 +383,21 @@ class FormatoF1View extends BaseView {
             });
         }
 
-        // Actualizar vista previa en tiempo real (excepto para el campo radicado que está oculto)
-        const form = document.getElementById('formatoF1Form');
-        if (form) {
-            const inputs = form.querySelectorAll('input, select, textarea');
-            inputs.forEach(input => {
-                // No actualizar vista previa cuando se cambia el campo radicado (está oculto)
-                if (input.name !== 'radicado') {
-                    input.addEventListener('input', () => this.updatePreview());
-                    input.addEventListener('change', () => this.updatePreview());
-                }
-            });
-        }
+        // NO actualizar vista previa en tiempo real
+        // La vista previa solo se mostrará después de hacer clic en Guardar
     }
 
     /**
      * Actualiza la vista previa con los datos del formulario
+     * @param {boolean} forceShow - Si es true, fuerza mostrar la vista previa
      */
-    updatePreview() {
+    updatePreview(forceShow = false) {
         const form = document.getElementById('formatoF1Form');
         if (!form) return;
 
         const formData = new FormData(form);
         const previewContent = document.getElementById('f1PreviewContent');
-        const alertInfo = previewContent?.previousElementSibling;
+        const previewAlert = document.getElementById('previewAlert');
 
         // Verificar si hay datos para mostrar
         let hasData = false;
@@ -529,17 +520,17 @@ class FormatoF1View extends BaseView {
         }
 
 
-        // Mostrar/ocultar contenido según si hay datos
+        // Mostrar/ocultar contenido según si hay datos Y si se fuerza mostrar
         if (previewContent) {
-            if (hasData) {
-                previewContent.style.display = 'block';
-                const previewAlert = document.getElementById('previewAlert');
+            if (hasData && forceShow) {
+                // Solo mostrar si hay datos Y se fuerza mostrar (después de guardar)
+                previewContent.setAttribute('style', 'display: block !important;');
                 if (previewAlert) {
                     previewAlert.style.display = 'none';
                 }
             } else {
-                previewContent.style.display = 'none';
-                const previewAlert = document.getElementById('previewAlert');
+                // Ocultar la vista previa si no se fuerza mostrar
+                previewContent.setAttribute('style', 'display: none !important;');
                 if (previewAlert) {
                     previewAlert.style.display = 'block';
                 }
@@ -725,8 +716,15 @@ class FormatoF1View extends BaseView {
             // Limpiar ítems
             this.setItems([]);
             
-            // Limpiar vista previa
-            this.updatePreview();
+            // Ocultar vista previa y mostrar alerta
+            const previewContent = document.getElementById('f1PreviewContent');
+            const previewAlert = document.getElementById('previewAlert');
+            if (previewContent) {
+                previewContent.setAttribute('style', 'display: none !important;');
+            }
+            if (previewAlert) {
+                previewAlert.style.display = 'block';
+            }
         }
     }
 

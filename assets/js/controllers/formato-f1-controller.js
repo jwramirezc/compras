@@ -12,18 +12,37 @@ class FormatoF1Controller extends BaseController {
    * Configura los listeners de eventos
    */
   setupEventListeners() {
+    console.log('🔧 setupEventListeners: Configurando listeners...');
+
     // Botón guardar
     const saveBtn = document.getElementById('f1SaveBtn');
+    console.log('🔧 setupEventListeners: Botón Guardar encontrado:', saveBtn);
+
     if (saveBtn) {
-      saveBtn.addEventListener('click', e => {
+      // Remover listeners anteriores si existen
+      const newSaveBtn = saveBtn.cloneNode(true);
+      saveBtn.parentNode.replaceChild(newSaveBtn, saveBtn);
+      const actualSaveBtn = document.getElementById('f1SaveBtn');
+
+      actualSaveBtn.addEventListener('click', e => {
         e.preventDefault();
         e.stopPropagation();
-        console.log('🔵 Botón Guardar clickeado');
+        console.log('🔵 Botón Guardar clickeado - Evento capturado');
+        console.log('🔵 Contexto del controlador:', this);
+        console.log('🔵 View existe:', !!this.view);
         this.handleSaveClick();
       });
       console.log('✅ Event listener agregado al botón Guardar');
     } else {
       console.error('❌ ERROR: Botón f1SaveBtn no encontrado en el DOM');
+      console.error('❌ Buscando botones en el DOM...');
+      const allButtons = document.querySelectorAll('button');
+      console.log('❌ Botones encontrados:', allButtons.length);
+      allButtons.forEach(btn => {
+        if (btn.id) {
+          console.log(`  - Botón ID: ${btn.id}`);
+        }
+      });
     }
 
     // Botón agregar ítem
@@ -86,13 +105,33 @@ class FormatoF1Controller extends BaseController {
    */
   async handleSaveClick() {
     console.log('🚀 handleSaveClick: Iniciando proceso de guardado');
+    console.log('🚀 handleSaveClick: this.view existe:', !!this.view);
+    console.log('🚀 handleSaveClick: this.service existe:', !!this.service);
 
     try {
+      if (!this.view) {
+        console.error('❌ handleSaveClick: View no está disponible');
+        alert('Error: La vista no está disponible');
+        return;
+      }
+
+      if (!this.view.getFormData) {
+        console.error(
+          '❌ handleSaveClick: getFormData no está disponible en la vista'
+        );
+        alert('Error: El método getFormData no está disponible');
+        return;
+      }
+
+      console.log('📝 handleSaveClick: Llamando a view.getFormData()...');
       const formData = this.view.getFormData();
+      console.log('📝 handleSaveClick: Resultado de getFormData:', formData);
+
       if (!formData) {
         console.warn(
           '⚠️ handleSaveClick: getFormData retornó null - Validación falló'
         );
+        alert('Por favor complete todos los campos requeridos');
         return;
       }
 
@@ -186,6 +225,24 @@ class FormatoF1Controller extends BaseController {
       const record = this.service.getById(this.currentId);
       if (record) {
         this.view.populateForm(record);
+
+        // Mostrar vista previa cuando se refresca un registro existente
+        setTimeout(() => {
+          if (this.view && this.view.updatePreview) {
+            this.view.updatePreview(true);
+
+            const previewContent = document.getElementById('f1PreviewContent');
+            const previewAlert = document.getElementById('previewAlert');
+            if (previewContent) {
+              previewContent.style.display = 'block';
+              previewContent.style.display = 'block !important';
+            }
+            if (previewAlert) {
+              previewAlert.style.display = 'none';
+            }
+          }
+        }, 100);
+
         this.refreshItems();
       }
     } else {
@@ -212,12 +269,8 @@ class FormatoF1Controller extends BaseController {
       }
 
       this.view.populateForm(defaultData);
-      // Actualizar vista previa después de poblar el formulario
-      setTimeout(() => {
-        if (this.view.updatePreview) {
-          this.view.updatePreview();
-        }
-      }, 100);
+      // NO actualizar vista previa automáticamente
+      // Solo se mostrará después de guardar
     }
   }
 
@@ -245,38 +298,85 @@ class FormatoF1Controller extends BaseController {
 
     try {
       let result;
+      const isNewRecord = !this.currentId; // Guardar si es un nuevo registro antes de crear
+
       if (this.currentId) {
         console.log('🔄 handleSave: Actualizando registro...');
         result = this.service.update(this.currentId, data);
         console.log('🔄 handleSave: Resultado de update:', result);
       } else {
         console.log('➕ handleSave: Creando nuevo registro...');
+        console.log('➕ handleSave: Datos a guardar:', data);
         result = this.service.create(data);
         console.log('➕ handleSave: Resultado de create:', result);
         if (result) {
           this.currentId = result.id;
           console.log('✅ handleSave: ID asignado:', this.currentId);
           this.emit('f1:loaded', result);
+
+          // Verificar guardado en localStorage inmediatamente
+          const savedRecord = this.service.getById(result.id);
+          if (savedRecord) {
+            console.log(
+              '✅ handleSave: Registro guardado exitosamente en localStorage:',
+              savedRecord
+            );
+          } else {
+            console.error(
+              '❌ handleSave: Error - El registro no se encontró en localStorage después de crear'
+            );
+          }
         }
       }
 
       if (result) {
         console.log('✅ handleSave: Guardado exitoso, actualizando vista...');
-        this.view.showSuccess('Solicitud guardada correctamente');
+
+        // Mostrar mensaje de éxito según si es creación o actualización
+        if (isNewRecord) {
+          // Es una nueva solicitud creada
+          this.view.showSuccess('Solicitud de Compra Creada.');
+        } else {
+          // Es una actualización
+          this.view.showSuccess('Solicitud guardada correctamente');
+        }
+
+        // Verificar que los datos se guardaron en localStorage
+        console.log('💾 Verificando guardado en localStorage...');
+        const savedRecords = this.service.getAll();
+        console.log(
+          '💾 Registros guardados en localStorage:',
+          savedRecords.length
+        );
+        if (result.id) {
+          const savedRecord = this.service.getById(result.id);
+          if (savedRecord) {
+            console.log('✅ Registro verificado en localStorage:', savedRecord);
+          } else {
+            console.warn(
+              '⚠️ El registro no se encontró en localStorage después de guardar'
+            );
+          }
+        }
 
         // Refrescar la vista con los datos guardados
         this.refresh();
         this.refreshItems();
 
-        // Forzar actualización de la vista previa después de un pequeño delay
+        // Forzar actualización y mostrar la vista previa después de un pequeño delay
         setTimeout(() => {
           if (this.view && this.view.updatePreview) {
-            this.view.updatePreview();
+            // Llamar a updatePreview con forceShow=true para mostrar la vista previa
+            this.view.updatePreview(true);
+
             // Asegurar que la vista previa se muestre
             const previewContent = document.getElementById('f1PreviewContent');
             const previewAlert = document.getElementById('previewAlert');
             if (previewContent) {
-              previewContent.style.display = 'block';
+              previewContent.setAttribute(
+                'style',
+                'display: block !important;'
+              );
             }
             if (previewAlert) {
               previewAlert.style.display = 'none';
@@ -305,6 +405,24 @@ class FormatoF1Controller extends BaseController {
     if (record) {
       this.currentId = id;
       this.view.populateForm(record);
+
+      // Mostrar vista previa cuando se carga un registro existente
+      setTimeout(() => {
+        if (this.view && this.view.updatePreview) {
+          this.view.updatePreview(true);
+
+          const previewContent = document.getElementById('f1PreviewContent');
+          const previewAlert = document.getElementById('previewAlert');
+          if (previewContent) {
+            previewContent.style.display = 'block';
+            previewContent.style.display = 'block !important';
+          }
+          if (previewAlert) {
+            previewAlert.style.display = 'none';
+          }
+        }
+      }, 100);
+
       this.refreshItems();
       this.emit('f1:loaded', record);
     } else {

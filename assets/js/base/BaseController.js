@@ -15,8 +15,11 @@ class BaseController {
      * Inicializa el controlador
      */
     init() {
-        this.setupEventListeners();
+        // Primero renderizar la vista para que existan los elementos del DOM
         this.view.render();
+        // Luego configurar los event listeners
+        this.setupEventListeners();
+        // Finalmente refrescar con datos
         this.refresh();
     }
 
