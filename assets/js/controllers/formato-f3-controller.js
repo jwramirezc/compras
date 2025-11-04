@@ -144,10 +144,10 @@ class FormatoF3Controller extends BaseController {
                 <div class="card-body">
                     <!-- Selector de Ítem -->
                     <div class="mb-4">
-                        <label for="f4ItemSelector" class="form-label">
+                        <label for="f4ItemSelector" class="form-label" style="font-size: 0.9rem;">
                             <strong>Seleccione el ítem a cotizar <span class="text-danger">*</span></strong>
                         </label>
-                        <select class="form-select form-select-lg" id="f4ItemSelector" required>
+                        <select class="form-select" id="f4ItemSelector" required style="font-size: 0.9rem;">
                             <option value="">Seleccione un ítem...</option>
         `;
 
@@ -217,11 +217,12 @@ class FormatoF3Controller extends BaseController {
                                 </div>
                                 <div class="col-12">
                                     <label for="f4CondicionPago" class="form-label">
-                                        Condición de pago <span class="text-danger">*</span>
+                                        Condición de pago (días) <span class="text-danger">*</span>
                                     </label>
-                                    <input type="text" class="form-control" 
+                                    <input type="number" class="form-control" 
                                            id="f4CondicionPago" 
-                                           name="condicionPago" required>
+                                           name="condicionPago" 
+                                           min="0" required>
                                     <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-12">

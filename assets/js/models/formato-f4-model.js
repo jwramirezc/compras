@@ -42,7 +42,16 @@ class FormatoF4Model {
                 }
             ],
             condicionPago: [
-                (v) => this.validator.required(v, 'Condición de pago')
+                (v) => this.validator.required(v, 'Condición de pago (días)'),
+                (v) => {
+                    if (v && isNaN(parseInt(v))) {
+                        return { valid: false, message: 'La condición de pago debe ser un número válido' };
+                    }
+                    if (v && parseInt(v) < 0) {
+                        return { valid: false, message: 'La condición de pago no puede ser negativa' };
+                    }
+                    return { valid: true };
+                }
             ]
         };
 
@@ -71,7 +80,7 @@ class FormatoF4Model {
             proveedor: (data.proveedor || '').trim(),
             valorTotalCotizado: data.valorTotalCotizado ? parseFloat(data.valorTotalCotizado) : 0,
             tiempoEntregaDias: data.tiempoEntregaDias ? parseInt(data.tiempoEntregaDias) : 0,
-            condicionPago: (data.condicionPago || '').trim(),
+            condicionPago: data.condicionPago ? parseInt(data.condicionPago) : 0,
             fechaCreacion: data.fechaCreacion || new Date().toISOString()
         };
 
@@ -89,7 +98,7 @@ class FormatoF4Model {
             proveedor: '',
             valorTotalCotizado: 0,
             tiempoEntregaDias: 0,
-            condicionPago: '',
+            condicionPago: 0,
             fechaCreacion: new Date().toISOString()
         };
     }
