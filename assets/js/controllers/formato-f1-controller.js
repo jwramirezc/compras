@@ -76,11 +76,15 @@ class FormatoF1Controller extends BaseController {
     }
 
     // Suscribirse a eventos de ítems
-    this.subscribe('i2:saved', () => {
+    this.subscribe('i2:saved', (data) => {
+      console.log('📢 FormatoF1Controller: Evento i2:saved recibido:', data);
+      console.log('📢 FormatoF1Controller: Refrescando tabla de ítems...');
       this.refreshItems();
     });
 
-    this.subscribe('i2:deleted', () => {
+    this.subscribe('i2:deleted', (data) => {
+      console.log('📢 FormatoF1Controller: Evento i2:deleted recibido:', data);
+      console.log('📢 FormatoF1Controller: Refrescando tabla de ítems...');
       this.refreshItems();
     });
 
@@ -192,7 +196,12 @@ class FormatoF1Controller extends BaseController {
    * Maneja el clic del botón agregar ítem
    */
   handleAddItemClick() {
+    console.log('🔵 handleAddItemClick: Botón Agregar Item clickeado');
+    console.log('🔵 handleAddItemClick: currentId:', this.currentId);
+    console.log('🔵 handleAddItemClick: itemController existe:', !!this.itemController);
+    
     if (!this.currentId) {
+      console.warn('⚠️ handleAddItemClick: No hay currentId, debe guardar primero');
       this.view.showError(
         'Debe guardar primero la solicitud antes de agregar ítems'
       );
@@ -200,7 +209,11 @@ class FormatoF1Controller extends BaseController {
     }
 
     if (this.itemController) {
+      console.log('✅ handleAddItemClick: Llamando a showAddModal con f1Id:', this.currentId);
       this.itemController.showAddModal(this.currentId);
+    } else {
+      console.error('❌ handleAddItemClick: itemController no está disponible');
+      this.view.showError('Error: Controlador de items no está disponible');
     }
   }
 
@@ -278,13 +291,22 @@ class FormatoF1Controller extends BaseController {
    * Refresca la tabla de ítems
    */
   refreshItems() {
+    console.log('🔵 FormatoF1Controller.refreshItems: Iniciando...');
+    console.log('🔵 FormatoF1Controller.refreshItems: currentId:', this.currentId);
+    
     if (!this.currentId) {
+      console.log('⚠️ FormatoF1Controller.refreshItems: No hay currentId, limpiando tabla');
       this.view.setItems([]);
       return;
     }
 
+    console.log('🔵 FormatoF1Controller.refreshItems: Obteniendo ítems para F1:', this.currentId);
     const items = this.itemService.getByF1Id(this.currentId);
+    console.log('✅ FormatoF1Controller.refreshItems: Ítems obtenidos:', items.length);
+    console.log('📋 FormatoF1Controller.refreshItems: Detalle de ítems:', items);
+    
     this.view.setItems(items);
+    console.log('✅ FormatoF1Controller.refreshItems: Tabla actualizada con', items.length, 'ítem(s)');
   }
 
   /**

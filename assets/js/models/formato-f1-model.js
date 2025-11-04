@@ -139,6 +139,8 @@ class FormatoF1Model {
    * @returns {Object} { valid: boolean, message: string }
    */
   validate(data) {
+    console.log('🔍 FormatoF1Model.validate: Validando datos:', data);
+    
     const rules = {
       nombreSolicitante: [
         v => this.validator.required(v, 'Nombre del solicitante'),
@@ -156,14 +158,20 @@ class FormatoF1Model {
     // Validar campos obligatorios
     for (const [field, validators] of Object.entries(rules)) {
       const value = data[field];
+      console.log(`🔍 FormatoF1Model.validate: Validando campo "${field}":`, value);
+      
       for (const validator of validators) {
         const result = validator(value);
+        console.log(`🔍 FormatoF1Model.validate: Resultado de validación para "${field}":`, result);
+        
         if (!result.valid) {
+          console.error(`❌ FormatoF1Model.validate: Validación falló para "${field}":`, result.message);
           return result;
         }
       }
     }
 
+    console.log('✅ FormatoF1Model.validate: Validación exitosa');
     return { valid: true };
   }
 

@@ -40,9 +40,20 @@ class BaseService {
    */
   create(data) {
     try {
+      console.log('🔍 BaseService.create: Datos recibidos:', data);
+
       // Validar datos usando el modelo
       const validation = this.model.validate(data);
+      console.log(
+        '🔍 BaseService.create: Resultado de validación:',
+        validation
+      );
+
       if (!validation.valid) {
+        console.error(
+          '❌ BaseService.create: Validación falló:',
+          validation.message
+        );
         if (this.errorHandler) {
           this.errorHandler.showUserError(validation.message, 'error');
         }
@@ -51,10 +62,12 @@ class BaseService {
 
       // Preparar datos con el modelo
       const preparedData = this.model.prepare(data);
+      console.log('🔍 BaseService.create: Datos preparados:', preparedData);
 
       // Generar ID si no existe
       if (!preparedData.id) {
         preparedData.id = this._generateId();
+        console.log('🔍 BaseService.create: ID generado:', preparedData.id);
       }
 
       // Timestamps
@@ -63,8 +76,13 @@ class BaseService {
 
       // Guardar en storage
       const allRecords = this.getAll();
+      console.log(
+        '🔍 BaseService.create: Registros existentes:',
+        allRecords.length
+      );
       allRecords.push(preparedData);
-      this._saveAll(allRecords);
+      const saveResult = this._saveAll(allRecords);
+      console.log('🔍 BaseService.create: Resultado de _saveAll:', saveResult);
 
       // Emitir evento
       if (this.eventManager) {
@@ -74,8 +92,14 @@ class BaseService {
         );
       }
 
+      console.log(
+        '✅ BaseService.create: Registro creado exitosamente:',
+        preparedData
+      );
       return preparedData;
     } catch (error) {
+      console.error('❌ BaseService.create: Error capturado:', error);
+      console.error('❌ BaseService.create: Stack:', error.stack);
       if (this.errorHandler) {
         this.errorHandler.handle(error, { action: 'create', data });
       }

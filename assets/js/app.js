@@ -39,7 +39,7 @@ class App {
             this.f1Service.itemService = this.i2Service; // Inyectar dependencia
 
             // Inicializar vistas
-            this.i2View = new ItemI2View('itemI2Modal');
+            this.i2View = new ItemI2View('itemI2ModalContainer');
             this.i2View.render(); // Renderizar modal
 
             this.f1View = new FormatoF1View('formatoF1Container');

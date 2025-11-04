@@ -15,37 +15,10 @@ class ItemI2Model {
     validate(data) {
         const rules = {
             productoServicio: [
-                (v) => this.validator.required(v, 'Producto o servicio')
+                (v) => this.validator.required(v, 'Producto/Servicio')
             ],
-            cantidad: [
-                (v) => this.validator.required(v, 'Cantidad'),
-                (v) => this.validator.positiveInteger(v, 'Cantidad')
-            ],
-            unidadMedida: [
-                (v) => this.validator.required(v, 'Unidad de medida'),
-                (v) => this.validator.in(
-                    v,
-                    ['Unidad', 'Caja', 'Metro', 'Litro', 'Otro'],
-                    'Unidad de medida'
-                )
-            ],
-            valorUnitario: [
-                (v) => this.validator.required(v, 'Valor unitario'),
-                (v) => this.validator.currency(v, 'Valor unitario')
-            ],
-            prioridadCompra: [
-                (v) => this.validator.in(
-                    v,
-                    ['Alta', 'Media', 'Baja'],
-                    'Prioridad de compra'
-                )
-            ],
-            estadoItem: [
-                (v) => this.validator.in(
-                    v,
-                    ['Activo', 'Cotizado', 'Aprobado', 'Rechazado'],
-                    'Estado del ítem'
-                )
+            unidades: [
+                (v) => this.validator.required(v, 'Unidades')
             ]
         };
 
@@ -60,14 +33,6 @@ class ItemI2Model {
             }
         }
 
-        // Validar campo "¿Cuál?" si unidadMedida es "Otro"
-        if (data.unidadMedida === 'Otro') {
-            const result = this.validator.required(data.unidadMedidaOtro, '¿Cuál?');
-            if (!result.valid) {
-                return result;
-            }
-        }
-
         return { valid: true };
     }
 
@@ -77,26 +42,14 @@ class ItemI2Model {
      * @returns {Object} Datos preparados
      */
     prepare(data) {
-        const cantidad = parseInt(data.cantidad) || 0;
-        const valorUnitario = typeof data.valorUnitario === 'string'
-            ? parseFloat(data.valorUnitario.replace(/[^\d.]/g, ''))
-            : parseFloat(data.valorUnitario) || 0;
-
-        const valorTotal = cantidad * valorUnitario;
-
         const prepared = {
             ...data,
-            cantidad: cantidad,
-            valorUnitario: valorUnitario,
-            valorTotal: valorTotal,
-            prioridadCompra: data.prioridadCompra || 'Media',
-            estadoItem: data.estadoItem || 'Activo'
+            productoServicio: data.productoServicio || '',
+            especificaciones: data.especificaciones || '',
+            unidades: data.unidades || '',
+            observaciones: data.observaciones || '',
+            adjuntos: data.adjuntos || ''
         };
-
-        // Limpiar campo "Otro" si no aplica
-        if (prepared.unidadMedida !== 'Otro') {
-            prepared.unidadMedidaOtro = null;
-        }
 
         return prepared;
     }
@@ -110,16 +63,10 @@ class ItemI2Model {
         return {
             f1Id: f1Id,
             productoServicio: '',
-            descripcionDetallada: '',
-            cantidad: 1,
-            unidadMedida: 'Unidad',
-            unidadMedidaOtro: null,
-            valorUnitario: 0,
-            valorTotal: 0,
-            proveedorSugerido: '',
-            prioridadCompra: 'Media',
-            estadoItem: 'Activo',
-            observaciones: ''
+            especificaciones: '',
+            unidades: '',
+            observaciones: '',
+            adjuntos: ''
         };
     }
 }

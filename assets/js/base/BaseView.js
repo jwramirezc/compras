@@ -205,14 +205,127 @@ class BaseView {
      * @param {boolean} show - true para mostrar, false para ocultar
      */
     toggleModal(modalId, show = true) {
+        console.log('🔵 BaseView.toggleModal: Modal ID:', modalId, 'Show:', show);
+        const modalElement = document.getElementById(modalId);
+        console.log('🔵 BaseView.toggleModal: Elemento encontrado:', !!modalElement);
+        
+        if (!modalElement) {
+            console.error('❌ BaseView.toggleModal: No se encontró el elemento modal con ID:', modalId);
+            return false;
+        }
+        
+        try {
+            // Verificar que Bootstrap esté disponible
+            if (typeof bootstrap === 'undefined' || !bootstrap.Modal) {
+                console.error('❌ BaseView.toggleModal: Bootstrap no está disponible');
+                // Fallback: mostrar manualmente
+                if (show) {
+                    modalElement.classList.add('show');
+                    modalElement.style.display = 'block';
+                    modalElement.setAttribute('aria-hidden', 'false');
+                    modalElement.setAttribute('aria-modal', 'true');
+                    
+                    const backdrop = document.createElement('div');
+                    backdrop.className = 'modal-backdrop fade show';
+                    backdrop.id = 'modalBackdrop';
+                    document.body.appendChild(backdrop);
+                    document.body.classList.add('modal-open');
+                }
+                return false;
+            }
+            
+            let modal = bootstrap.Modal.getInstance(modalElement);
+            if (!modal) {
+                console.log('🔵 BaseView.toggleModal: Creando nueva instancia de Modal');
+                modal = new bootstrap.Modal(modalElement, {
+                    backdrop: true,
+                    keyboard: true,
+                    focus: true
+                });
+            }
+            
+            if (show) {
+                console.log('✅ BaseView.toggleModal: Mostrando modal...');
+                modal.show();
+                
+                // Verificar que se mostró
+                setTimeout(() => {
+                    const isVisible = modalElement.classList.contains('show');
+                    if (!isVisible) {
+                        console.warn('⚠️ BaseView.toggleModal: El modal no se mostró correctamente después de show()');
+                    }
+                }, 100);
+            } else {
+                console.log('✅ BaseView.toggleModal: Ocultando modal...');
+                modal.hide();
+                
+                // Limpiar backdrop y clases después de cerrar
+                setTimeout(() => {
+                    this._cleanupModalBackdrop(modalId);
+                }, 300);
+            }
+            
+            return true;
+        } catch (error) {
+            console.error('❌ BaseView.toggleModal: Error al manipular modal:', error);
+            console.error('Stack:', error.stack);
+            
+            // Fallback: mostrar manualmente
+            if (show) {
+                try {
+                    modalElement.classList.add('show');
+                    modalElement.style.display = 'block';
+                    modalElement.setAttribute('aria-hidden', 'false');
+                    modalElement.setAttribute('aria-modal', 'true');
+                    
+                    const backdrop = document.createElement('div');
+                    backdrop.className = 'modal-backdrop fade show';
+                    backdrop.id = 'modalBackdrop';
+                    document.body.appendChild(backdrop);
+                    document.body.classList.add('modal-open');
+                } catch (fallbackError) {
+                    console.error('❌ BaseView.toggleModal: Error en fallback:', fallbackError);
+                }
+            }
+            
+            return false;
+        }
+    }
+    
+    /**
+     * Limpia el backdrop y las clases del modal
+     * @param {string} modalId - ID del modal
+     * @private
+     */
+    _cleanupModalBackdrop(modalId) {
         const modalElement = document.getElementById(modalId);
         if (modalElement) {
-            const modal = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
-            if (show) {
-                modal.show();
-            } else {
-                modal.hide();
-            }
+            // Remover clases del modal si aún están
+            modalElement.classList.remove('show');
+            modalElement.style.display = 'none';
+            modalElement.setAttribute('aria-hidden', 'true');
+        }
+        
+        // Remover backdrop si existe
+        const backdrop = document.querySelector('.modal-backdrop');
+        if (backdrop) {
+            backdrop.remove();
+        }
+        
+        // Remover backdrop por ID si existe
+        const backdropById = document.getElementById('modalBackdrop');
+        if (backdropById) {
+            backdropById.remove();
+        }
+        
+        // Remover clase modal-open del body
+        if (document.body.classList.contains('modal-open')) {
+            document.body.classList.remove('modal-open');
+        }
+        
+        // Remover padding-right que Bootstrap agrega
+        if (document.body.style.paddingRight) {
+            document.body.style.paddingRight = '';
         }
     }
 }

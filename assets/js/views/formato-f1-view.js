@@ -2,17 +2,17 @@
  * FormatoF1View - Vista para Solicitud de Compra (F1)
  */
 class FormatoF1View extends BaseView {
-    constructor(containerId) {
-        super(containerId);
-        this.items = [];
-    }
+  constructor(containerId) {
+    super(containerId);
+    this.items = [];
+  }
 
-    /**
-     * Obtiene el template de la vista
-     * @returns {string} HTML de la vista
-     */
-    getTemplate() {
-        return `
+  /**
+   * Obtiene el template de la vista
+   * @returns {string} HTML de la vista
+   */
+  getTemplate() {
+    return `
             <div class="row g-4">
                 <!-- Columna Izquierda: Vista Previa -->
                 <div class="col-md-6">
@@ -149,7 +149,7 @@ class FormatoF1View extends BaseView {
                                     <div class="row mt-4 pt-3 border-top">
                                         <div class="col-12">
                                             <div class="text-center p-4" style="background-color: #f8f9fa; border: 1px dashed #dee2e6; min-height: 120px;">
-                                                <strong style="font-size: 10pt;">Firma de los Miembros de la ruta de aprobación</strong>
+                                                <strong style="font-size: 10pt;">Firma de los usuarios de la ruta de aprobación</strong>
                                                 <div class="mt-3" style="min-height: 80px;">
                                                     <!-- Área para firmas -->
                                                 </div>
@@ -327,455 +327,485 @@ class FormatoF1View extends BaseView {
                 </div>
             </div>
         `;
-    }
+  }
 
-    /**
-     * Adjunta listeners a los elementos
-     */
-    attachEventListeners() {
-        // Listener para asignar automáticamente el tipo de compra según el tipo de producto
-        const tipoProducto = document.getElementById('f1TipoProducto');
-        const tipoCompra = document.getElementById('f1TipoCompra');
-        
-        if (tipoProducto && tipoCompra) {
-            tipoProducto.addEventListener('change', (e) => {
-                const tipoProductoSeleccionado = e.target.value;
-                
-                if (tipoProductoSeleccionado) {
-                    // Obtener el tipo de compra correspondiente desde el modelo
-                    const model = new FormatoF1Model();
-                    const tipoCompraAsignado = model.getTipoCompraByTipoProducto(tipoProductoSeleccionado);
-                    
-                    if (tipoCompraAsignado) {
-                        // Habilitar temporalmente para asignar el valor
-                        tipoCompra.disabled = false;
-                        tipoCompra.value = tipoCompraAsignado;
-                        // Deshabilitar nuevamente pero mantener visible
-                        tipoCompra.disabled = true;
-                        tipoCompra.style.backgroundColor = '#e9ecef';
-                        tipoCompra.style.cursor = 'not-allowed';
-                        tipoCompra.style.opacity = '1';
-                    } else {
-                        tipoCompra.value = '';
-                        tipoCompra.disabled = true;
-                        tipoCompra.style.backgroundColor = '#e9ecef';
-                    }
-                } else {
-                    tipoCompra.value = '';
-                    tipoCompra.disabled = true;
-                    tipoCompra.style.backgroundColor = '#e9ecef';
-                }
-                
-                this.updatePreview();
-            });
+  /**
+   * Adjunta listeners a los elementos
+   */
+  attachEventListeners() {
+    // Listener para asignar automáticamente el tipo de compra según el tipo de producto
+    const tipoProducto = document.getElementById('f1TipoProducto');
+    const tipoCompra = document.getElementById('f1TipoCompra');
+
+    if (tipoProducto && tipoCompra) {
+      tipoProducto.addEventListener('change', e => {
+        const tipoProductoSeleccionado = e.target.value;
+
+        if (tipoProductoSeleccionado) {
+          // Obtener el tipo de compra correspondiente desde el modelo
+          const model = new FormatoF1Model();
+          const tipoCompraAsignado = model.getTipoCompraByTipoProducto(
+            tipoProductoSeleccionado
+          );
+
+          if (tipoCompraAsignado) {
+            // Habilitar temporalmente para asignar el valor
+            tipoCompra.disabled = false;
+            tipoCompra.value = tipoCompraAsignado;
+            // Deshabilitar nuevamente pero mantener visible
+            tipoCompra.disabled = true;
+            tipoCompra.style.backgroundColor = '#e9ecef';
+            tipoCompra.style.cursor = 'not-allowed';
+            tipoCompra.style.opacity = '1';
+          } else {
+            tipoCompra.value = '';
+            tipoCompra.disabled = true;
+            tipoCompra.style.backgroundColor = '#e9ecef';
+          }
+        } else {
+          tipoCompra.value = '';
+          tipoCompra.disabled = true;
+          tipoCompra.style.backgroundColor = '#e9ecef';
         }
 
-        // Formatear presupuesto cuando pierde el foco
-        const presupuesto = document.getElementById('f1PresupuestoCompra');
-        if (presupuesto) {
-            presupuesto.addEventListener('blur', (e) => {
-                const value = e.target.value;
-                const numeric = this._parseCurrency(value);
-                if (!isNaN(numeric) && numeric > 0) {
-                    e.target.value = this.formatCurrency(numeric);
-                }
-                this.updatePreview();
-            });
-        }
-
-        // NO actualizar vista previa en tiempo real
-        // La vista previa solo se mostrará después de hacer clic en Guardar
-    }
-
-    /**
-     * Actualiza la vista previa con los datos del formulario
-     * @param {boolean} forceShow - Si es true, fuerza mostrar la vista previa
-     */
-    updatePreview(forceShow = false) {
-        const form = document.getElementById('formatoF1Form');
-        if (!form) return;
-
-        const formData = new FormData(form);
-        const previewContent = document.getElementById('f1PreviewContent');
-        const previewAlert = document.getElementById('previewAlert');
-
-        // Verificar si hay datos para mostrar
-        let hasData = false;
-        
-        // Actualizar campos de vista previa
-        const fields = {
-            'radicado': 'previewRadicado',
-            'nombreSolicitante': 'previewNombreSolicitante',
-            'fechaSolicitud': 'previewFechaSolicitud',
-            'areaSolicitud': 'previewAreaSolicitud',
-            'presupuestoCompra': 'previewPresupuestoCompra',
-            'tipoProducto': 'previewTipoProducto',
-            'tipoCompra': 'previewTipoCompra',
-            'estado': 'previewEstado',
-            'observacionesAdicionales': 'previewObservacionesAdicionales'
-        };
-
-        for (const [fieldName, previewId] of Object.entries(fields)) {
-            let value = formData.get(fieldName) || '';
-            
-            // Para campos disabled, obtener el valor directamente del elemento
-            if (fieldName === 'tipoCompra') {
-                const tipoCompraSelect = form.querySelector('[name="tipoCompra"]');
-                if (tipoCompraSelect) {
-                    value = tipoCompraSelect.value || '';
-                }
-            }
-            
-            const previewEl = document.getElementById(previewId);
-            
-            if (previewEl) {
-                if (fieldName === 'radicado') {
-                    // Obtener el valor del campo oculto directamente
-                    const radicadoInput = form.querySelector('[name="radicado"]');
-                    if (radicadoInput) {
-                        value = radicadoInput.value || '';
-                    }
-                    
-                    // Solo generar radicado si no existe y hay fecha de solicitud
-                    // NO regenerar si ya existe un radicado válido
-                    if (!value || value.trim() === '') {
-                        const fechaSolicitud = formData.get('fechaSolicitud');
-                        if (fechaSolicitud) {
-                            const model = new FormatoF1Model();
-                            value = model.generateRadicado(fechaSolicitud);
-                            // Actualizar el campo oculto
-                            if (radicadoInput) {
-                                radicadoInput.value = value;
-                            }
-                        }
-                    }
-                    
-                    previewEl.textContent = value || '-';
-                    if (value && value.trim()) {
-                        hasData = true;
-                    }
-                } else if (fieldName === 'fechaSolicitud' && value) {
-                    const date = new Date(value);
-                    previewEl.textContent = this.formatDate(date.toISOString());
-                    
-                    // Solo generar el radicado si no existe (primera vez)
-                    // NO regenerar si ya existe un radicado válido
-                    const radicadoInput = form.querySelector('[name="radicado"]');
-                    if (radicadoInput) {
-                        const radicadoValue = radicadoInput.value;
-                        // Solo generar si no hay radicado o si es un formato antiguo (no tiene año)
-                        if (!radicadoValue || radicadoValue.trim() === '' || !radicadoValue.match(/^SC-\d{5}-\d{4}$/)) {
-                            const model = new FormatoF1Model();
-                            const nuevoRadicado = model.generateRadicado(value);
-                            radicadoInput.value = nuevoRadicado;
-                            const previewRadicado = document.getElementById('previewRadicado');
-                            if (previewRadicado) {
-                                previewRadicado.textContent = nuevoRadicado;
-                            }
-                        }
-                    }
-                } else if (fieldName === 'presupuestoCompra' && value) {
-                    // NO hacer nada con el radicado cuando cambia el presupuesto
-                    // Solo actualizar el valor del presupuesto en la vista previa
-                    const numeric = this._parseCurrency(value);
-                    previewEl.textContent = this.formatCurrency(numeric);
-                    if (numeric > 0) {
-                        hasData = true;
-                    }
-                } else if (fieldName === 'estado') {
-                    // Actualizar badge del estado con colores según el estado
-                    // Usar "Solicitado" por defecto si no hay valor
-                    const estadoValue = value || 'Solicitado';
-                    previewEl.textContent = estadoValue;
-                    previewEl.className = 'badge';
-                    previewEl.style.fontSize = '11pt';
-                    previewEl.style.padding = '8px 16px';
-                    
-                    // Asignar color según el estado
-                    if (estadoValue === 'Solicitada' || estadoValue === 'Solicitado') {
-                        previewEl.classList.add('bg-warning', 'text-dark');
-                    } else if (estadoValue === 'Aprobada' || estadoValue === 'Aprobado') {
-                        previewEl.classList.add('bg-success');
-                    } else if (estadoValue === 'Rechazada' || estadoValue === 'Rechazado') {
-                        previewEl.classList.add('bg-danger');
-                    } else if (estadoValue === 'En revisión') {
-                        previewEl.classList.add('bg-info');
-                    } else {
-                        previewEl.classList.add('bg-secondary');
-                    }
-                    
-                    // El estado siempre tiene valor (por defecto "Solicitado")
-                    hasData = true;
-                } else if (fieldName === 'observacionesAdicionales' && value) {
-                    previewEl.textContent = value || '-';
-                    previewEl.style.whiteSpace = 'pre-wrap';
-                } else {
-                    previewEl.textContent = value || '-';
-                }
-
-                if (value && value.trim()) {
-                    hasData = true;
-                }
-            }
-        }
-
-
-        // Mostrar/ocultar contenido según si hay datos Y si se fuerza mostrar
-        if (previewContent) {
-            if (hasData && forceShow) {
-                // Solo mostrar si hay datos Y se fuerza mostrar (después de guardar)
-                previewContent.setAttribute('style', 'display: block !important;');
-                if (previewAlert) {
-                    previewAlert.style.display = 'none';
-                }
-            } else {
-                // Ocultar la vista previa si no se fuerza mostrar
-                previewContent.setAttribute('style', 'display: none !important;');
-                if (previewAlert) {
-                    previewAlert.style.display = 'block';
-                }
-            }
-        }
-
-        // Mostrar/ocultar observaciones según si tiene contenido
-        const observaciones = formData.get('observacionesAdicionales') || '';
-        const observacionesContainer = document.getElementById('previewObservacionesContainer');
-        if (observacionesContainer) {
-            if (observaciones.trim()) {
-                observacionesContainer.style.display = 'block';
-            } else {
-                observacionesContainer.style.display = 'none';
-            }
-        }
-    }
-
-    /**
-     * Parsea un valor de moneda a número
-     * @param {string} value - Valor formateado
-     * @returns {number} Valor numérico
-     * @private
-     */
-    _parseCurrency(value) {
-        if (!value) return 0;
-        const numeric = value.toString().replace(/[^\d]/g, '');
-        return parseFloat(numeric) || 0;
-    }
-
-    /**
-     * Pobla el formulario con datos
-     * @param {Object} data - Datos del F1
-     */
-    populateForm(data) {
-        if (!data) return;
-
-        const form = document.getElementById('formatoF1Form');
-        if (!form) return;
-
-        const fields = [
-            'radicado', 'nombreSolicitante', 'areaSolicitud',
-            'tipoProducto', 'tipoCompra',
-            'estado', 'observacionesAdicionales'
-        ];
-
-        fields.forEach(field => {
-            const input = form.querySelector(`[name="${field}"]`);
-            if (input && data[field] !== undefined && data[field] !== null) {
-                input.value = data[field];
-            }
-        });
-
-        // Manejar fecha
-        const fechaInput = form.querySelector('[name="fechaSolicitud"]');
-        if (fechaInput && data.fechaSolicitud) {
-            const date = new Date(data.fechaSolicitud);
-            const localDateTime = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-                .toISOString()
-                .slice(0, 16);
-            fechaInput.value = localDateTime;
-        }
-
-        // Manejar presupuesto
-        const presupuestoInput = form.querySelector('[name="presupuestoCompra"]');
-        if (presupuestoInput && data.presupuestoCompra) {
-            presupuestoInput.value = this.formatCurrency(data.presupuestoCompra);
-        }
-
-
-        // Estado es readonly, pero mostrarlo visualmente
-        const estadoSelect = form.querySelector('[name="estado"]');
-        if (estadoSelect && data.estado) {
-            estadoSelect.value = data.estado;
-        }
-
-        // Si hay tipo de producto, asignar automáticamente el tipo de compra
-        if (data.tipoProducto) {
-            const tipoProductoSelect = form.querySelector('[name="tipoProducto"]');
-            const tipoCompraSelect = form.querySelector('[name="tipoCompra"]');
-            if (tipoProductoSelect && tipoCompraSelect) {
-                const model = new FormatoF1Model();
-                const tipoCompraAsignado = model.getTipoCompraByTipoProducto(data.tipoProducto);
-                if (tipoCompraAsignado) {
-                    // Asignar el valor
-                    tipoCompraSelect.disabled = false;
-                    tipoCompraSelect.value = tipoCompraAsignado;
-                    // Deshabilitar pero mantener visible
-                    tipoCompraSelect.disabled = true;
-                    tipoCompraSelect.style.backgroundColor = '#e9ecef';
-                    tipoCompraSelect.style.cursor = 'not-allowed';
-                    tipoCompraSelect.style.opacity = '1';
-                } else {
-                    // Si no hay tipo de compra asignado, mantener deshabilitado
-                    tipoCompraSelect.disabled = true;
-                    tipoCompraSelect.style.backgroundColor = '#e9ecef';
-                }
-            }
-        }
-
-        // Actualizar vista previa
         this.updatePreview();
+      });
     }
 
-    /**
-     * Obtiene los datos del formulario
-     * @returns {Object|null} Datos del formulario o null si no es válido
-     */
-    getFormData() {
-        const form = document.getElementById('formatoF1Form');
-        if (!form) {
-            console.error('getFormData: Formulario no encontrado');
-            this.showError('Error: Formulario no encontrado');
-            return null;
+    // Formatear presupuesto cuando pierde el foco
+    const presupuesto = document.getElementById('f1PresupuestoCompra');
+    if (presupuesto) {
+      presupuesto.addEventListener('blur', e => {
+        const value = e.target.value;
+        const numeric = this._parseCurrency(value);
+        if (!isNaN(numeric) && numeric > 0) {
+          e.target.value = this.formatCurrency(numeric);
         }
+        this.updatePreview();
+      });
+    }
 
-        // Validar formulario
-        if (!this.validateForm(form)) {
-            console.warn('getFormData: Validación del formulario falló');
-            // Mostrar mensaje de error si hay campos inválidos
-            const invalidFields = form.querySelectorAll(':invalid');
-            if (invalidFields.length > 0) {
-                const firstInvalid = invalidFields[0];
-                const fieldName = firstInvalid.getAttribute('name') || firstInvalid.id || 'campo';
-                const fieldLabel = firstInvalid.closest('.mb-3')?.querySelector('label')?.textContent || fieldName;
-                this.showError(`Por favor complete correctamente el campo: ${fieldLabel}`);
-            }
-            return null;
-        }
+    // NO actualizar vista previa en tiempo real
+    // La vista previa solo se mostrará después de hacer clic en Guardar
+  }
 
-        const formData = new FormData(form);
-        const data = {};
+  /**
+   * Actualiza la vista previa con los datos del formulario
+   * @param {boolean} forceShow - Si es true, fuerza mostrar la vista previa
+   */
+  updatePreview(forceShow = false) {
+    const form = document.getElementById('formatoF1Form');
+    if (!form) return;
 
-        for (const [key, value] of formData.entries()) {
-            data[key] = value.trim();
-        }
+    const formData = new FormData(form);
+    const previewContent = document.getElementById('f1PreviewContent');
+    const previewAlert = document.getElementById('previewAlert');
 
-        // Asegurar que el campo tipoCompra se incluya aunque esté disabled
-        // Los campos disabled no se envían en FormData, así que los obtenemos manualmente
+    // Verificar si hay datos para mostrar
+    let hasData = false;
+
+    // Actualizar campos de vista previa
+    const fields = {
+      radicado: 'previewRadicado',
+      nombreSolicitante: 'previewNombreSolicitante',
+      fechaSolicitud: 'previewFechaSolicitud',
+      areaSolicitud: 'previewAreaSolicitud',
+      presupuestoCompra: 'previewPresupuestoCompra',
+      tipoProducto: 'previewTipoProducto',
+      tipoCompra: 'previewTipoCompra',
+      estado: 'previewEstado',
+      observacionesAdicionales: 'previewObservacionesAdicionales',
+    };
+
+    for (const [fieldName, previewId] of Object.entries(fields)) {
+      let value = formData.get(fieldName) || '';
+
+      // Para campos disabled, obtener el valor directamente del elemento
+      if (fieldName === 'tipoCompra') {
         const tipoCompraSelect = form.querySelector('[name="tipoCompra"]');
-        if (tipoCompraSelect && tipoCompraSelect.value) {
-            data.tipoCompra = tipoCompraSelect.value;
+        if (tipoCompraSelect) {
+          value = tipoCompraSelect.value || '';
         }
+      }
 
-        // Asegurar que el campo radicado se incluya aunque esté oculto
-        const radicadoInput = form.querySelector('[name="radicado"]');
-        if (radicadoInput && radicadoInput.value) {
-            data.radicado = radicadoInput.value.trim();
-        }
+      const previewEl = document.getElementById(previewId);
 
-        // Asegurar que el campo estado se incluya aunque esté oculto
-        const estadoSelect = form.querySelector('[name="estado"]');
-        if (estadoSelect && estadoSelect.value) {
-            data.estado = estadoSelect.value;
-        }
+      if (previewEl) {
+        if (fieldName === 'radicado') {
+          // Obtener el valor del campo oculto directamente
+          const radicadoInput = form.querySelector('[name="radicado"]');
+          if (radicadoInput) {
+            value = radicadoInput.value || '';
+          }
 
-        // Parsear valores numéricos y de moneda
-        if (data.presupuestoCompra) {
-            data.presupuestoCompra = this._parseCurrency(data.presupuestoCompra);
-        }
-
-        // Convertir fecha a ISO
-        if (data.fechaSolicitud) {
-            const date = new Date(data.fechaSolicitud);
-            if (!isNaN(date.getTime())) {
-                data.fechaSolicitud = date.toISOString();
+          // Solo generar radicado si no existe y hay fecha de solicitud
+          // NO regenerar si ya existe un radicado válido
+          if (!value || value.trim() === '') {
+            const fechaSolicitud = formData.get('fechaSolicitud');
+            if (fechaSolicitud) {
+              const model = new FormatoF1Model();
+              value = model.generateRadicado(fechaSolicitud);
+              // Actualizar el campo oculto
+              if (radicadoInput) {
+                radicadoInput.value = value;
+              }
             }
+          }
+
+          previewEl.textContent = value || '-';
+          if (value && value.trim()) {
+            hasData = true;
+          }
+        } else if (fieldName === 'fechaSolicitud' && value) {
+          const date = new Date(value);
+          previewEl.textContent = this.formatDate(date.toISOString());
+
+          // Solo generar el radicado si no existe (primera vez)
+          // NO regenerar si ya existe un radicado válido
+          const radicadoInput = form.querySelector('[name="radicado"]');
+          if (radicadoInput) {
+            const radicadoValue = radicadoInput.value;
+            // Solo generar si no hay radicado o si es un formato antiguo (no tiene año)
+            if (
+              !radicadoValue ||
+              radicadoValue.trim() === '' ||
+              !radicadoValue.match(/^SC-\d{5}-\d{4}$/)
+            ) {
+              const model = new FormatoF1Model();
+              const nuevoRadicado = model.generateRadicado(value);
+              radicadoInput.value = nuevoRadicado;
+              const previewRadicado =
+                document.getElementById('previewRadicado');
+              if (previewRadicado) {
+                previewRadicado.textContent = nuevoRadicado;
+              }
+            }
+          }
+        } else if (fieldName === 'presupuestoCompra' && value) {
+          // NO hacer nada con el radicado cuando cambia el presupuesto
+          // Solo actualizar el valor del presupuesto en la vista previa
+          const numeric = this._parseCurrency(value);
+          previewEl.textContent = this.formatCurrency(numeric);
+          if (numeric > 0) {
+            hasData = true;
+          }
+        } else if (fieldName === 'estado') {
+          // Actualizar badge del estado con colores según el estado
+          // Usar "Solicitado" por defecto si no hay valor
+          const estadoValue = value || 'Solicitado';
+          previewEl.textContent = estadoValue;
+          previewEl.className = 'badge';
+          previewEl.style.fontSize = '11pt';
+          previewEl.style.padding = '8px 16px';
+
+          // Asignar color según el estado
+          if (estadoValue === 'Solicitada' || estadoValue === 'Solicitado') {
+            previewEl.classList.add('bg-warning', 'text-dark');
+          } else if (estadoValue === 'Aprobada' || estadoValue === 'Aprobado') {
+            previewEl.classList.add('bg-success');
+          } else if (
+            estadoValue === 'Rechazada' ||
+            estadoValue === 'Rechazado'
+          ) {
+            previewEl.classList.add('bg-danger');
+          } else if (estadoValue === 'En revisión') {
+            previewEl.classList.add('bg-info');
+          } else {
+            previewEl.classList.add('bg-secondary');
+          }
+
+          // El estado siempre tiene valor (por defecto "Solicitado")
+          hasData = true;
+        } else if (fieldName === 'observacionesAdicionales' && value) {
+          previewEl.textContent = value || '-';
+          previewEl.style.whiteSpace = 'pre-wrap';
+        } else {
+          previewEl.textContent = value || '-';
         }
 
-        console.log('getFormData: Datos obtenidos del formulario:', data);
-        return data;
+        if (value && value.trim()) {
+          hasData = true;
+        }
+      }
     }
 
-    /**
-     * Resetea el formulario
-     */
-    resetForm() {
-        const form = document.getElementById('formatoF1Form');
-        if (form) {
-            form.reset();
-            form.classList.remove('was-validated');
-            
-            // Limpiar ítems
-            this.setItems([]);
-            
-            // Ocultar vista previa y mostrar alerta
-            const previewContent = document.getElementById('f1PreviewContent');
-            const previewAlert = document.getElementById('previewAlert');
-            if (previewContent) {
-                previewContent.setAttribute('style', 'display: none !important;');
-            }
-            if (previewAlert) {
-                previewAlert.style.display = 'block';
-            }
+    // Mostrar/ocultar contenido según si hay datos Y si se fuerza mostrar
+    if (previewContent) {
+      if (hasData && forceShow) {
+        // Solo mostrar si hay datos Y se fuerza mostrar (después de guardar)
+        previewContent.setAttribute('style', 'display: block !important;');
+        if (previewAlert) {
+          previewAlert.style.display = 'none';
         }
+      } else {
+        // Ocultar la vista previa si no se fuerza mostrar
+        previewContent.setAttribute('style', 'display: none !important;');
+        if (previewAlert) {
+          previewAlert.style.display = 'block';
+        }
+      }
     }
 
-    /**
-     * Establece los ítems a mostrar en la tabla
-     * @param {Array} items - Array de ítems
-     */
-    setItems(items) {
-        this.items = items || [];
-        this._renderPreviewItemsTable();
+    // Mostrar/ocultar observaciones según si tiene contenido
+    const observaciones = formData.get('observacionesAdicionales') || '';
+    const observacionesContainer = document.getElementById(
+      'previewObservacionesContainer'
+    );
+    if (observacionesContainer) {
+      if (observaciones.trim()) {
+        observacionesContainer.style.display = 'block';
+      } else {
+        observacionesContainer.style.display = 'none';
+      }
+    }
+  }
+
+  /**
+   * Parsea un valor de moneda a número
+   * @param {string} value - Valor formateado
+   * @returns {number} Valor numérico
+   * @private
+   */
+  _parseCurrency(value) {
+    if (!value) return 0;
+    const numeric = value.toString().replace(/[^\d]/g, '');
+    return parseFloat(numeric) || 0;
+  }
+
+  /**
+   * Pobla el formulario con datos
+   * @param {Object} data - Datos del F1
+   */
+  populateForm(data) {
+    if (!data) return;
+
+    const form = document.getElementById('formatoF1Form');
+    if (!form) return;
+
+    const fields = [
+      'radicado',
+      'nombreSolicitante',
+      'areaSolicitud',
+      'tipoProducto',
+      'tipoCompra',
+      'estado',
+      'observacionesAdicionales',
+    ];
+
+    fields.forEach(field => {
+      const input = form.querySelector(`[name="${field}"]`);
+      if (input && data[field] !== undefined && data[field] !== null) {
+        input.value = data[field];
+      }
+    });
+
+    // Manejar fecha
+    const fechaInput = form.querySelector('[name="fechaSolicitud"]');
+    if (fechaInput && data.fechaSolicitud) {
+      const date = new Date(data.fechaSolicitud);
+      const localDateTime = new Date(
+        date.getTime() - date.getTimezoneOffset() * 60000
+      )
+        .toISOString()
+        .slice(0, 16);
+      fechaInput.value = localDateTime;
     }
 
-    /**
-     * Renderiza la tabla de ítems en la vista previa
-     * @private
-     */
-    _renderPreviewItemsTable() {
-        const tbody = document.getElementById('previewItemsTableBody');
-        const countBadge = document.getElementById('previewItemsCount');
+    // Manejar presupuesto
+    const presupuestoInput = form.querySelector('[name="presupuestoCompra"]');
+    if (presupuestoInput && data.presupuestoCompra) {
+      presupuestoInput.value = this.formatCurrency(data.presupuestoCompra);
+    }
 
-        if (!tbody) return;
+    // Estado es readonly, pero mostrarlo visualmente
+    const estadoSelect = form.querySelector('[name="estado"]');
+    if (estadoSelect && data.estado) {
+      estadoSelect.value = data.estado;
+    }
 
-        if (this.items.length === 0) {
-            tbody.innerHTML = `
+    // Si hay tipo de producto, asignar automáticamente el tipo de compra
+    if (data.tipoProducto) {
+      const tipoProductoSelect = form.querySelector('[name="tipoProducto"]');
+      const tipoCompraSelect = form.querySelector('[name="tipoCompra"]');
+      if (tipoProductoSelect && tipoCompraSelect) {
+        const model = new FormatoF1Model();
+        const tipoCompraAsignado = model.getTipoCompraByTipoProducto(
+          data.tipoProducto
+        );
+        if (tipoCompraAsignado) {
+          // Asignar el valor
+          tipoCompraSelect.disabled = false;
+          tipoCompraSelect.value = tipoCompraAsignado;
+          // Deshabilitar pero mantener visible
+          tipoCompraSelect.disabled = true;
+          tipoCompraSelect.style.backgroundColor = '#e9ecef';
+          tipoCompraSelect.style.cursor = 'not-allowed';
+          tipoCompraSelect.style.opacity = '1';
+        } else {
+          // Si no hay tipo de compra asignado, mantener deshabilitado
+          tipoCompraSelect.disabled = true;
+          tipoCompraSelect.style.backgroundColor = '#e9ecef';
+        }
+      }
+    }
+
+    // NO actualizar vista previa automáticamente al poblar el formulario
+    // La vista previa solo se mostrará después de guardar
+  }
+
+  /**
+   * Obtiene los datos del formulario
+   * @returns {Object|null} Datos del formulario o null si no es válido
+   */
+  getFormData() {
+    const form = document.getElementById('formatoF1Form');
+    if (!form) {
+      console.error('getFormData: Formulario no encontrado');
+      this.showError('Error: Formulario no encontrado');
+      return null;
+    }
+
+    // Validar formulario
+    if (!this.validateForm(form)) {
+      console.warn('getFormData: Validación del formulario falló');
+      // Mostrar mensaje de error si hay campos inválidos
+      const invalidFields = form.querySelectorAll(':invalid');
+      if (invalidFields.length > 0) {
+        const firstInvalid = invalidFields[0];
+        const fieldName =
+          firstInvalid.getAttribute('name') || firstInvalid.id || 'campo';
+        const fieldLabel =
+          firstInvalid.closest('.mb-3')?.querySelector('label')?.textContent ||
+          fieldName;
+        this.showError(
+          `Por favor complete correctamente el campo: ${fieldLabel}`
+        );
+      }
+      return null;
+    }
+
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+      data[key] = value.trim();
+    }
+
+    // Asegurar que el campo tipoCompra se incluya aunque esté disabled
+    // Los campos disabled no se envían en FormData, así que los obtenemos manualmente
+    const tipoCompraSelect = form.querySelector('[name="tipoCompra"]');
+    if (tipoCompraSelect && tipoCompraSelect.value) {
+      data.tipoCompra = tipoCompraSelect.value;
+    }
+
+    // Asegurar que el campo radicado se incluya aunque esté oculto
+    const radicadoInput = form.querySelector('[name="radicado"]');
+    if (radicadoInput && radicadoInput.value) {
+      data.radicado = radicadoInput.value.trim();
+    }
+
+    // Asegurar que el campo estado se incluya aunque esté oculto
+    const estadoSelect = form.querySelector('[name="estado"]');
+    if (estadoSelect && estadoSelect.value) {
+      data.estado = estadoSelect.value;
+    }
+
+    // Parsear valores numéricos y de moneda
+    if (data.presupuestoCompra) {
+      data.presupuestoCompra = this._parseCurrency(data.presupuestoCompra);
+    }
+
+    // Convertir fecha a ISO
+    if (data.fechaSolicitud) {
+      const date = new Date(data.fechaSolicitud);
+      if (!isNaN(date.getTime())) {
+        data.fechaSolicitud = date.toISOString();
+      }
+    }
+
+    console.log('getFormData: Datos obtenidos del formulario:', data);
+    return data;
+  }
+
+  /**
+   * Resetea el formulario
+   */
+  resetForm() {
+    const form = document.getElementById('formatoF1Form');
+    if (form) {
+      form.reset();
+      form.classList.remove('was-validated');
+
+      // Limpiar ítems
+      this.setItems([]);
+
+      // Ocultar vista previa y mostrar alerta
+      const previewContent = document.getElementById('f1PreviewContent');
+      const previewAlert = document.getElementById('previewAlert');
+      if (previewContent) {
+        previewContent.setAttribute('style', 'display: none !important;');
+      }
+      if (previewAlert) {
+        previewAlert.style.display = 'block';
+      }
+    }
+  }
+
+  /**
+   * Establece los ítems a mostrar en la tabla
+   * @param {Array} items - Array de ítems
+   */
+  setItems(items) {
+    this.items = items || [];
+    this._renderPreviewItemsTable();
+  }
+
+  /**
+   * Renderiza la tabla de ítems en la vista previa
+   * @private
+   */
+  _renderPreviewItemsTable() {
+    const tbody = document.getElementById('previewItemsTableBody');
+    const countBadge = document.getElementById('previewItemsCount');
+
+    if (!tbody) return;
+
+    if (this.items.length === 0) {
+      tbody.innerHTML = `
                 <tr>
                     <td colspan="5" class="text-center text-muted" style="padding: 20px;">
                         No hay ítems registrados
                     </td>
                 </tr>
             `;
-            if (countBadge) countBadge.textContent = '0';
-            return;
-        }
+      if (countBadge) countBadge.textContent = '0';
+      return;
+    }
 
-        tbody.innerHTML = this.items.map((item) => {
-            const unidad = item.unidadMedida === 'Otro' ? (item.unidadMedidaOtro || '') : (item.unidadMedida || '');
-            const cantidadTexto = item.cantidad ? `${item.cantidad} ${unidad}` : '-';
-            
-            return `
+    tbody.innerHTML = this.items
+      .map(item => {
+        return `
                 <tr style="font-size: 9pt;">
-                    <td style="padding: 8px;">${item.productoServicio || '-'}</td>
-                    <td style="padding: 8px;">${item.descripcionDetallada || '-'}</td>
-                    <td style="padding: 8px; text-align: center;">${cantidadTexto}</td>
+                    <td style="padding: 8px;">${
+                      item.productoServicio || '-'
+                    }</td>
+                    <td style="padding: 8px;">${
+                      item.especificaciones || '-'
+                    }</td>
+                    <td style="padding: 8px; text-align: center;">${
+                      item.unidades || '-'
+                    }</td>
                     <td style="padding: 8px;">${item.observaciones || '-'}</td>
-                    <td style="padding: 8px; text-align: center;">-</td>
+                    <td style="padding: 8px; text-align: center;">${
+                      item.adjuntos || '-'
+                    }</td>
                 </tr>
             `;
-        }).join('');
+      })
+      .join('');
 
-        if (countBadge) countBadge.textContent = this.items.length.toString();
-    }
+    if (countBadge) countBadge.textContent = this.items.length.toString();
+  }
 }
 
 window.FormatoF1View = FormatoF1View;
