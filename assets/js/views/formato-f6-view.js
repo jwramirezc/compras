@@ -2,20 +2,20 @@
  * FormatoF6View - Vista para Orden de Compra (F6)
  */
 class FormatoF6View extends BaseView {
-    constructor(containerId) {
-        super(containerId);
-        if (window.EventManager) {
-            this.eventManager = new window.EventManager();
-        }
-        this.items = [];
+  constructor(containerId) {
+    super(containerId);
+    if (window.EventManager) {
+      this.eventManager = new window.EventManager();
     }
+    this.items = [];
+  }
 
-    /**
-     * Obtiene el template de la vista
-     * @returns {string} HTML de la vista
-     */
-    getTemplate() {
-        return `
+  /**
+   * Obtiene el template de la vista
+   * @returns {string} HTML de la vista
+   */
+  getTemplate() {
+    return `
             <div class="row g-4">
                 <!-- Columna Izquierda: Vista Previa -->
                 <div class="col-md-6">
@@ -65,9 +65,9 @@ class FormatoF6View extends BaseView {
                                         </div>
                                     </div>
 
-                                    <!-- Tabla de Ítems en Vista Previa -->
+                                    <!-- Tabla de Ítems I7 en Vista Previa -->
                                     <div class="mt-4">
-                                        <h6 class="mb-3">Ítems de la Orden</h6>
+                                        <h6 class="mb-3">Ítems de la Orden (I7)</h6>
                                         <div class="table-responsive">
                                             <table class="table table-hover table-striped table-bordered" id="previewItemsTable">
                                                 <thead>
@@ -157,339 +157,339 @@ class FormatoF6View extends BaseView {
                                     </div>
                                 </div>
                             </form>
-
-                            <!-- Tabla de Ítems I7 -->
-                            <div class="mt-4">
-                                <h6 class="mb-3">Ítems de la Orden (I7)</h6>
-                                <div class="table-responsive">
-                                    <table class="table table-hover table-striped table-bordered" id="f6ItemsTable">
-                                        <thead>
-                                            <tr>
-                                                <th style="text-align: center;">Bien o Servicio</th>
-                                                <th style="text-align: center;">Descripción</th>
-                                                <th style="text-align: center;">Cantidad</th>
-                                                <th style="text-align: center;">Valor Unitario</th>
-                                                <th style="text-align: center;">Valor Total</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="f6ItemsTableBody">
-                                            <tr>
-                                                <td colspan="5" class="text-center text-muted">
-                                                    No hay ítems registrados
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         `;
+  }
+
+  /**
+   * Pobla el selector de proveedores con proveedores únicos de F4
+   * @param {Array} proveedores - Array de objetos con proveedor
+   */
+  populateProveedores(proveedores) {
+    const select = document.getElementById('f6Proveedor');
+    if (!select) return;
+
+    // Limpiar opciones existentes (excepto la primera)
+    while (select.options.length > 1) {
+      select.remove(1);
     }
 
-    /**
-     * Pobla el selector de proveedores con proveedores únicos de F4
-     * @param {Array} proveedores - Array de objetos con proveedor
-     */
-    populateProveedores(proveedores) {
-        const select = document.getElementById('f6Proveedor');
-        if (!select) return;
+    // Agregar proveedores únicos
+    const proveedoresUnicos = [
+      ...new Set(proveedores.map(p => p.proveedor).filter(Boolean)),
+    ];
+    proveedoresUnicos.forEach(proveedor => {
+      const option = document.createElement('option');
+      option.value = proveedor;
+      option.textContent = proveedor;
+      select.appendChild(option);
+    });
+  }
 
-        // Limpiar opciones existentes (excepto la primera)
-        while (select.options.length > 1) {
-            select.remove(1);
+  /**
+   * Carga datos del proveedor seleccionado
+   * @param {Object} proveedorData - Datos del proveedor
+   */
+  loadProveedorData(proveedorData) {
+    if (proveedorData) {
+      const nitInput = document.getElementById('f6Nit');
+      const direccionInput = document.getElementById('f6Direccion');
+      const contactoInput = document.getElementById('f6Contacto');
+
+      if (nitInput) nitInput.value = proveedorData.nit || '';
+      if (direccionInput) direccionInput.value = proveedorData.direccion || '';
+      if (contactoInput) contactoInput.value = proveedorData.contacto || '';
+    }
+  }
+
+  /**
+   * Actualiza la vista previa
+   * @param {Object} data - Datos del formulario
+   * @param {boolean} forceShow - Forzar mostrar la vista previa
+   */
+  updatePreview(data, forceShow = false) {
+    const previewAlert = document.getElementById('f6PreviewAlert');
+    const previewContent = document.getElementById('f6PreviewContent');
+
+    if (!previewAlert || !previewContent) return;
+
+    const getFieldValue = fieldId => {
+      const field = document.getElementById(fieldId);
+      if (field) {
+        if (field.tagName === 'SELECT') {
+          return field.options[field.selectedIndex]?.text || field.value || '';
         }
+        return field.value || '';
+      }
+      return data[fieldId] || '';
+    };
 
-        // Agregar proveedores únicos
-        const proveedoresUnicos = [...new Set(proveedores.map(p => p.proveedor).filter(Boolean))];
-        proveedoresUnicos.forEach(proveedor => {
-            const option = document.createElement('option');
-            option.value = proveedor;
-            option.textContent = proveedor;
-            select.appendChild(option);
-        });
+    // Actualizar campos en la vista previa
+    const proveedor = getFieldValue('f6Proveedor');
+    const nit = getFieldValue('f6Nit');
+    const direccion = getFieldValue('f6Direccion');
+    const contacto = getFieldValue('f6Contacto');
+    const fechaOrden = getFieldValue('f6FechaOrden');
+
+    // Actualizar DOM
+    const previewProveedor = document.getElementById('previewProveedor');
+    const previewNit = document.getElementById('previewNit');
+    const previewDireccion = document.getElementById('previewDireccion');
+    const previewContacto = document.getElementById('previewContacto');
+    const previewFechaOrden = document.getElementById('previewFechaOrden');
+
+    if (previewProveedor) previewProveedor.textContent = proveedor || '-';
+    if (previewNit) previewNit.textContent = nit || '-';
+    if (previewDireccion) previewDireccion.textContent = direccion || '-';
+    if (previewContacto) previewContacto.textContent = contacto || '-';
+    if (previewFechaOrden) {
+      previewFechaOrden.textContent = fechaOrden
+        ? this.formatDate(fechaOrden)
+        : '-';
     }
 
-    /**
-     * Carga datos del proveedor seleccionado
-     * @param {Object} proveedorData - Datos del proveedor
-     */
-    loadProveedorData(proveedorData) {
-        if (proveedorData) {
-            const nitInput = document.getElementById('f6Nit');
-            const direccionInput = document.getElementById('f6Direccion');
-            const contactoInput = document.getElementById('f6Contacto');
+    // Verificar si hay datos reales
+    const hasRealData = proveedor || nit || direccion || contacto || fechaOrden;
 
-            if (nitInput) nitInput.value = proveedorData.nit || '';
-            if (direccionInput) direccionInput.value = proveedorData.direccion || '';
-            if (contactoInput) contactoInput.value = proveedorData.contacto || '';
-        }
+    if (forceShow || hasRealData) {
+      previewAlert.style.display = 'none';
+      previewContent.setAttribute('style', 'display: block !important;');
+    } else {
+      previewAlert.style.display = 'block';
+      previewContent.setAttribute('style', 'display: none !important;');
+    }
+  }
+
+  /**
+   * Pobla el formulario con datos
+   * @param {Object} data - Datos del F6
+   */
+  populateForm(data) {
+    if (!data) return;
+
+    const proveedorSelect = document.getElementById('f6Proveedor');
+    const nitInput = document.getElementById('f6Nit');
+    const direccionInput = document.getElementById('f6Direccion');
+    const contactoInput = document.getElementById('f6Contacto');
+    const fechaOrdenInput = document.getElementById('f6FechaOrden');
+
+    if (proveedorSelect && data.proveedor) {
+      proveedorSelect.value = data.proveedor;
+    }
+    if (nitInput) nitInput.value = data.nit || '';
+    if (direccionInput) direccionInput.value = data.direccion || '';
+    if (contactoInput) contactoInput.value = data.contacto || '';
+    if (fechaOrdenInput) fechaOrdenInput.value = data.fechaOrden || '';
+  }
+
+  /**
+   * Obtiene los datos del formulario
+   * @returns {Object} Datos del formulario
+   */
+  getFormData() {
+    const form = document.getElementById('f6Form');
+    if (!form) return {};
+
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+      data[key] = value;
     }
 
-    /**
-     * Actualiza la vista previa
-     * @param {Object} data - Datos del formulario
-     * @param {boolean} forceShow - Forzar mostrar la vista previa
-     */
-    updatePreview(data, forceShow = false) {
-        const previewAlert = document.getElementById('f6PreviewAlert');
-        const previewContent = document.getElementById('f6PreviewContent');
+    return data;
+  }
 
-        if (!previewAlert || !previewContent) return;
-
-        const getFieldValue = (fieldId) => {
-            const field = document.getElementById(fieldId);
-            if (field) {
-                if (field.tagName === 'SELECT') {
-                    return field.options[field.selectedIndex]?.text || field.value || '';
-                }
-                return field.value || '';
-            }
-            return data[fieldId] || '';
-        };
-
-        // Actualizar campos en la vista previa
-        const proveedor = getFieldValue('f6Proveedor');
-        const nit = getFieldValue('f6Nit');
-        const direccion = getFieldValue('f6Direccion');
-        const contacto = getFieldValue('f6Contacto');
-        const fechaOrden = getFieldValue('f6FechaOrden');
-
-        // Actualizar DOM
-        const previewProveedor = document.getElementById('previewProveedor');
-        const previewNit = document.getElementById('previewNit');
-        const previewDireccion = document.getElementById('previewDireccion');
-        const previewContacto = document.getElementById('previewContacto');
-        const previewFechaOrden = document.getElementById('previewFechaOrden');
-
-        if (previewProveedor) previewProveedor.textContent = proveedor || '-';
-        if (previewNit) previewNit.textContent = nit || '-';
-        if (previewDireccion) previewDireccion.textContent = direccion || '-';
-        if (previewContacto) previewContacto.textContent = contacto || '-';
-        if (previewFechaOrden) {
-            previewFechaOrden.textContent = fechaOrden ? this.formatDate(fechaOrden) : '-';
-        }
-
-        // Verificar si hay datos reales
-        const hasRealData = proveedor || nit || direccion || contacto || fechaOrden;
-
-        if (forceShow || hasRealData) {
-            previewAlert.style.display = 'none';
-            previewContent.setAttribute('style', 'display: block !important;');
-        } else {
-            previewAlert.style.display = 'block';
-            previewContent.setAttribute('style', 'display: none !important;');
-        }
+  /**
+   * Resetea el formulario
+   */
+  resetForm() {
+    const form = document.getElementById('f6Form');
+    if (form) {
+      form.reset();
+      form.classList.remove('was-validated');
     }
 
-    /**
-     * Pobla el formulario con datos
-     * @param {Object} data - Datos del F6
-     */
-    populateForm(data) {
-        if (!data) return;
+    const previewAlert = document.getElementById('f6PreviewAlert');
+    const previewContent = document.getElementById('f6PreviewContent');
+    if (previewAlert) previewAlert.style.display = 'block';
+    if (previewContent)
+      previewContent.setAttribute('style', 'display: none !important;');
 
-        const proveedorSelect = document.getElementById('f6Proveedor');
-        const nitInput = document.getElementById('f6Nit');
-        const direccionInput = document.getElementById('f6Direccion');
-        const contactoInput = document.getElementById('f6Contacto');
-        const fechaOrdenInput = document.getElementById('f6FechaOrden');
+    // Limpiar tabla de ítems
+    this.setItems([]);
+  }
 
-        if (proveedorSelect && data.proveedor) {
-            proveedorSelect.value = data.proveedor;
-        }
-        if (nitInput) nitInput.value = data.nit || '';
-        if (direccionInput) direccionInput.value = data.direccion || '';
-        if (contactoInput) contactoInput.value = data.contacto || '';
-        if (fechaOrdenInput) fechaOrdenInput.value = data.fechaOrden || '';
+  /**
+   * Actualiza la tabla de ítems I7 (solo en la vista previa)
+   * @param {Array} items - Array de ítems I7
+   */
+  setItems(items) {
+    console.log(
+      '🔵 FormatoF6View.setItems: Recibidos',
+      items?.length || 0,
+      'ítem(s)'
+    );
+    console.log('🔵 FormatoF6View.setItems: Ítems:', items);
+
+    this.items = items || [];
+
+    // Solo renderizar en la vista previa, no en el formulario
+    this._renderPreviewItemsTable();
+
+    // Asegurar que la vista previa esté visible después de actualizar
+    setTimeout(() => {
+      const previewAlert = document.getElementById('f6PreviewAlert');
+      const previewContent = document.getElementById('f6PreviewContent');
+      if (previewContent && this.items && this.items.length > 0) {
+        if (previewAlert) previewAlert.style.display = 'none';
+        previewContent.setAttribute('style', 'display: block !important;');
+        console.log(
+          '✅ FormatoF6View.setItems: Vista previa forzada a visible'
+        );
+      }
+    }, 50);
+  }
+
+  /**
+   * Renderiza la tabla de ítems en la vista previa
+   * @private
+   */
+  _renderPreviewItemsTable() {
+    const tbody = document.getElementById('previewItemsTableBody');
+    if (!tbody) {
+      console.error(
+        '❌ FormatoF6View: No se encontró previewItemsTableBody en el DOM'
+      );
+      return;
     }
 
-    /**
-     * Obtiene los datos del formulario
-     * @returns {Object} Datos del formulario
-     */
-    getFormData() {
-        const form = document.getElementById('f6Form');
-        if (!form) return {};
+    console.log(
+      '🔵 FormatoF6View: Renderizando tabla de ítems en vista previa',
+      this.items?.length || 0,
+      'ítem(s)'
+    );
+    console.log('🔵 FormatoF6View: Ítems a renderizar:', this.items);
 
-        const formData = new FormData(form);
-        const data = {};
-
-        for (const [key, value] of formData.entries()) {
-            data[key] = value;
-        }
-
-        return data;
-    }
-
-    /**
-     * Resetea el formulario
-     */
-    resetForm() {
-        const form = document.getElementById('f6Form');
-        if (form) {
-            form.reset();
-            form.classList.remove('was-validated');
-        }
-
-        const previewAlert = document.getElementById('f6PreviewAlert');
-        const previewContent = document.getElementById('f6PreviewContent');
-        if (previewAlert) previewAlert.style.display = 'block';
-        if (previewContent) previewContent.setAttribute('style', 'display: none !important;');
-
-        // Limpiar tabla de ítems
-        this.setItems([]);
-    }
-
-    /**
-     * Actualiza la tabla de ítems I7
-     * @param {Array} items - Array de ítems I7
-     */
-    setItems(items) {
-        this.items = items || [];
-        this._renderItemsTable();
-        this._renderPreviewItemsTable();
-    }
-
-    /**
-     * Renderiza la tabla de ítems en el formulario
-     * @private
-     */
-    _renderItemsTable() {
-        const tbody = document.getElementById('f6ItemsTableBody');
-        if (!tbody) return;
-
-        if (!this.items || this.items.length === 0) {
-            tbody.innerHTML = `
+    if (!this.items || this.items.length === 0) {
+      tbody.innerHTML = `
                 <tr>
                     <td colspan="5" class="text-center text-muted">
                         No hay ítems registrados
                     </td>
                 </tr>
             `;
-            return;
-        }
+      console.log(
+        '📋 FormatoF6View: No hay ítems para mostrar, mostrando mensaje vacío'
+      );
+      return;
+    }
 
-        let html = '';
-        this.items.forEach(item => {
-            html += `
+    let html = '';
+    this.items.forEach((item, index) => {
+      console.log(`🔵 FormatoF6View: Renderizando ítem ${index + 1}:`, item);
+      html += `
                 <tr>
                     <td>${item.bienServicio || '-'}</td>
                     <td>${item.descripcion || '-'}</td>
                     <td style="text-align: right;">${item.cantidad || 0}</td>
-                    <td style="text-align: right;">${this.formatCurrency(item.valorUnitario || 0)}</td>
-                    <td style="text-align: right;">${this.formatCurrency(item.valorTotal || 0)}</td>
+                    <td style="text-align: right;">${this.formatCurrency(
+                      item.valorUnitario || 0
+                    )}</td>
+                    <td style="text-align: right;">${this.formatCurrency(
+                      item.valorTotal || 0
+                    )}</td>
                 </tr>
             `;
-        });
+    });
 
-        tbody.innerHTML = html;
+    tbody.innerHTML = html;
+    console.log(
+      '✅ FormatoF6View: Tabla de ítems renderizada con',
+      this.items.length,
+      'ítem(s)'
+    );
+
+    // Verificar que el HTML se insertó correctamente
+    setTimeout(() => {
+      const rows = tbody.querySelectorAll('tr');
+      console.log(
+        '✅ FormatoF6View: Verificación - tabla tiene',
+        rows.length,
+        'fila(s) después de renderizar'
+      );
+    }, 50);
+  }
+
+  /**
+   * Formatea un número como moneda colombiana
+   * @param {number|string} value - Valor a formatear
+   * @returns {string} Valor formateado
+   */
+  formatCurrency(value) {
+    if (!value && value !== 0) return '-';
+    const num = typeof value === 'string' ? parseFloat(value) : value;
+    if (isNaN(num)) return '-';
+    return new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      minimumFractionDigits: 0,
+    }).format(num);
+  }
+
+  /**
+   * Formatea una fecha ISO
+   * @param {string} dateString - Fecha en formato ISO o YYYY-MM-DD
+   * @returns {string} Fecha formateada
+   */
+  formatDate(dateString) {
+    if (!dateString) return '-';
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('es-CO', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      });
+    } catch (error) {
+      return '-';
     }
+  }
 
-    /**
-     * Renderiza la tabla de ítems en la vista previa
-     * @private
-     */
-    _renderPreviewItemsTable() {
-        const tbody = document.getElementById('previewItemsTableBody');
-        if (!tbody) return;
+  /**
+   * Muestra un mensaje de éxito
+   * @param {string} message - Mensaje a mostrar
+   */
+  showSuccess(message) {
+    console.log('✅ ' + message);
+  }
 
-        if (!this.items || this.items.length === 0) {
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="5" class="text-center text-muted">
-                        No hay ítems registrados
-                    </td>
-                </tr>
-            `;
-            return;
+  /**
+   * Muestra un mensaje de error
+   * @param {string} message - Mensaje a mostrar
+   */
+  showError(message) {
+    console.error('❌ ' + message);
+  }
+
+  /**
+   * Adjunta event listeners
+   */
+  attachEventListeners() {
+    // Listener para cargar datos del proveedor al seleccionarlo
+    const proveedorSelect = document.getElementById('f6Proveedor');
+    if (proveedorSelect) {
+      proveedorSelect.addEventListener('change', e => {
+        const proveedor = e.target.value;
+        if (this.onProveedorChange) {
+          this.onProveedorChange(proveedor);
         }
-
-        let html = '';
-        this.items.forEach(item => {
-            html += `
-                <tr>
-                    <td>${item.bienServicio || '-'}</td>
-                    <td>${item.descripcion || '-'}</td>
-                    <td style="text-align: right;">${item.cantidad || 0}</td>
-                    <td style="text-align: right;">${this.formatCurrency(item.valorUnitario || 0)}</td>
-                    <td style="text-align: right;">${this.formatCurrency(item.valorTotal || 0)}</td>
-                </tr>
-            `;
-        });
-
-        tbody.innerHTML = html;
+      });
     }
-
-    /**
-     * Formatea un número como moneda colombiana
-     * @param {number|string} value - Valor a formatear
-     * @returns {string} Valor formateado
-     */
-    formatCurrency(value) {
-        if (!value && value !== 0) return '-';
-        const num = typeof value === 'string' ? parseFloat(value) : value;
-        if (isNaN(num)) return '-';
-        return new Intl.NumberFormat('es-CO', {
-            style: 'currency',
-            currency: 'COP',
-            minimumFractionDigits: 0,
-        }).format(num);
-    }
-
-    /**
-     * Formatea una fecha ISO
-     * @param {string} dateString - Fecha en formato ISO o YYYY-MM-DD
-     * @returns {string} Fecha formateada
-     */
-    formatDate(dateString) {
-        if (!dateString) return '-';
-        try {
-            const date = new Date(dateString);
-            return date.toLocaleDateString('es-CO', {
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-            });
-        } catch (error) {
-            return '-';
-        }
-    }
-
-    /**
-     * Muestra un mensaje de éxito
-     * @param {string} message - Mensaje a mostrar
-     */
-    showSuccess(message) {
-        console.log('✅ ' + message);
-    }
-
-    /**
-     * Muestra un mensaje de error
-     * @param {string} message - Mensaje a mostrar
-     */
-    showError(message) {
-        console.error('❌ ' + message);
-    }
-
-    /**
-     * Adjunta event listeners
-     */
-    attachEventListeners() {
-        // Listener para cargar datos del proveedor al seleccionarlo
-        const proveedorSelect = document.getElementById('f6Proveedor');
-        if (proveedorSelect) {
-            proveedorSelect.addEventListener('change', (e) => {
-                const proveedor = e.target.value;
-                if (this.onProveedorChange) {
-                    this.onProveedorChange(proveedor);
-                }
-            });
-        }
-    }
+  }
 }
 
 window.FormatoF6View = FormatoF6View;
-

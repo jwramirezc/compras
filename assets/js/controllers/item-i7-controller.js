@@ -213,26 +213,37 @@ class ItemI7Controller extends BaseController {
             
             if (saved) {
                 console.log('✅ ItemI7Controller: Ítem I7 guardado correctamente', saved.id);
+                console.log('✅ ItemI7Controller: Ítem guardado completo:', saved);
                 
-                // Emitir evento para que F6 actualice la tabla
+                // Verificar que el ítem se guardó en localStorage
+                const savedItem = this.service.getById(saved.id);
+                if (savedItem) {
+                    console.log('✅ ItemI7Controller: Ítem verificado en localStorage:', savedItem);
+                } else {
+                    console.error('❌ ItemI7Controller: El ítem no se encontró en localStorage después de guardar');
+                }
+                
+                // Emitir evento para que F6 actualice la tabla ANTES de cerrar el modal
+                const eventData = {
+                    i7Id: saved.id,
+                    f6Id: this.currentF6Id || data.f6Id,
+                    f1Id: this.currentF1Id
+                };
+                
+                console.log('📢 ItemI7Controller: Emitiendo evento i7:saved con datos:', eventData);
+                
                 if (this.eventManager) {
-                    console.log('📢 ItemI7Controller: Emitiendo evento i7:saved', {
-                        i7Id: saved.id,
-                        f6Id: this.currentF6Id || data.f6Id,
-                        f1Id: this.currentF1Id
-                    });
-                    this.eventManager.emit('i7:saved', {
-                        i7Id: saved.id,
-                        f6Id: this.currentF6Id || data.f6Id,
-                        f1Id: this.currentF1Id
-                    });
+                    this.eventManager.emit('i7:saved', eventData);
+                    console.log('✅ ItemI7Controller: Evento i7:saved emitido correctamente');
+                } else {
+                    console.error('❌ ItemI7Controller: eventManager no está disponible');
                 }
 
-                // Cerrar modal
+                // Cerrar modal después de un pequeño delay para permitir que el evento se procese
                 setTimeout(() => {
                     this.view.hide();
                     this.reset();
-                }, 300);
+                }, 500);
             } else {
                 console.error('❌ ItemI7Controller: No se pudo guardar el ítem I7');
                 alert('Error al guardar el ítem');
